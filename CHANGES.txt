@@ -204,13 +204,13 @@ Semantics.
 - EscalarMulFix(n, BASE) only accepts as BASE one of the constant points of
   isSubgroupLPoint (BASE8 or a Pedersen base); any other base fails at compile time.
 - Conversions whose output is as wide as the prime now add an AliasCheck, so that the
-  bits are the unique representation of the value: Num2Bits(n) and Num2BitsNeg(n) when
-  n == maxbits() (on BN254, Num2Bits(254) is now as strict as Num2Bits_strict),
-  BinSum and BinNumSum when the output has maxbits() bits, Num2Bin and Num2BinNeg when
-  n == maxbits().
-- Parameters that cannot work are rejected at compile time: Num2Bits(n) and
-  Num2BitsNeg(n) with n > maxbits(); BinSum(n, ops) and BinNumSum(n, ops) when the
-  largest sum, (2**n - 1) * ops, reaches the prime; BinSub(n) and BinNumSub(n) with
+  bits are the unique representation of the value: Num2Bits(n) and Num2Bin(n) when
+  n == maxbits() (on BN254, Num2Bits(254) is now as strict as Num2Bits_strict), and
+  BinSum and BinNumSum when the output has maxbits() bits.
+- Parameters that cannot work are rejected at compile time: Num2Bits(n) with
+  n > maxbits(); Num2BitsNeg(n) and Num2BinNeg(n) with n >= maxbits(), where 2**n is
+  reduced modulo the prime; BinSum(n, ops) and BinNumSum(n, ops) when the largest sum,
+  (2**n - 1) * ops, reaches the prime; BinSub(n) and BinNumSub(n) with
   n > maxbits() - 2, where 2**n + in[0] - in[1] can reach the prime; Pedersen(n) with
   n > 2000; PoseidonEx with more than 16 inputs; BabyPbk unless 0 < in.minvalue and
   in.maxvalue < l.
@@ -293,8 +293,10 @@ Fixes
   a case for n == 1.
 - poseidon_old.circom included the new constants; it now includes
   poseidon_constants_old.circom and matches circomlibjs.
-- Num2BitsNeg and Num2BinNeg computed a wrong witness for in == 0 when n == maxbits(),
-  because 2**n is reduced modulo the prime. The witness for in == 0 is now 0.
+- Num2BitsNeg(n) and Num2BinNeg(n) did not return the bits of 2**n - in when
+  n >= maxbits(): 2**n was reduced modulo the prime, so they returned
+  (2**n mod p) - in, and in == 0 had no witness. These widths are now rejected at
+  compile time.
 - BinSum and BinSub accepted widths at which their values reach the prime, and then
   returned a result modulo p: BinSum(251, 7) and BinSub(253) in bn128, BinSum(251, 15)
   and BinSub(254) in bls12381. BinNumSum and BinNumSub had the same limits. These
@@ -312,9 +314,6 @@ Fixes
 Known issues
 ------------
 
-- Num2BitsNeg(n) and Num2BinNeg(n) with n == maxbits() compute 2**n - in with 2**n
-  reduced modulo the prime, not the integer 2**n. Exact for n <= maxbits() - 1; larger
-  n is rejected. Under discussion.
 - Bits2Point_Strict and Point2Bits_Strict apply an AliasCheck to the output of
   Num2Bits(maxbits()), which already includes one. The check is repeated: it adds
   constraints, not protection.
@@ -453,8 +452,8 @@ bitify.circom
     Num2Bits(maxbits()), which includes the alias check.
   - Bits2Num(n): input {binary}; output {maxbit}, maxbit = n.
   - Bits2Num_strict(): input {binary} in[maxbits()] (was in[254]); output {maxbit}.
-  - Num2BitsNeg(n): output {binary}. Asserts n <= maxbits(). Witness 0 for in == 0
-    (fix). Adds AliasCheck when n == maxbits().
+  - Num2BitsNeg(n): output {binary}. Asserts n < maxbits(), so that 2**n is below the
+    prime.
 
 buses.circom (new)
   Point(), BinaryPoint(n), BinaryNumber(n).
