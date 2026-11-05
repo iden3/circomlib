@@ -25,6 +25,7 @@ include "bitify.circom";
 include "aliascheck.circom";
 include "comparators.circom";
 include "babyjub.circom";
+include "babyjub_params.circom";
 include "buses.circom";
 
 /*
@@ -113,8 +114,8 @@ template Bits2Point_Strict() {
 
     pout.y <== b2nY.out;
 
-    var a = 168700;
-    var d = 168696;
+    var a = babyjub_a();
+    var d = babyjub_d();
 
     var y2 = pout.y * pout.y;
 

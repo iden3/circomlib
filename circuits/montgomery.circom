@@ -20,6 +20,7 @@
  pragma circom 2.1.5;
 pragma prime bn128;
  
+include "babyjub_params.circom";
 include "buses.circom";
 include "comparators.circom";
  
@@ -239,8 +240,11 @@ template MontgomeryAdd() {
     assert(pin1.max_scalar < pin2.min_scalar || pin2.max_scalar < pin1.min_scalar);
     // This ensures they are different points
     
-    var A = 168698;
-    var B = 1;
+    var a = babyjub_a();
+    var d = babyjub_d();
+
+    var A = 2*(a + d) / (a - d);
+    var B = 4 / (a - d);
 
     signal lamda;
 
@@ -294,8 +298,11 @@ template MontgomeryDouble() {
     assert(pin.max_scalar <= 2**249);
     //assert(pin.x != 0 || pin.y != 1);
     
-    var A = 168698;
-    var B = 1;
+    var a = babyjub_a();
+    var d = babyjub_d();
+
+    var A = 2*(a + d) / (a - d);
+    var B = 4 / (a - d);
 
     signal lamda;
     signal x1_2;
@@ -334,8 +341,11 @@ template MontgomeryBabyCheck(){
     input Point pin;
     output Point {babymontgomery} pout;
     
-    var A = 168698;
-    
+    var a = babyjub_a();
+    var d = babyjub_d();
+
+    var A = 2*(a + d) / (a - d);
+
     signal x_2 <== pin.x * pin.x;
     signal y_2 <== pin.y * pin.y;
     

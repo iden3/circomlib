@@ -19,6 +19,7 @@
 pragma circom 2.1.5;
 pragma prime bn128;
 
+include "babyjub_params.circom";
 include "bitify.circom";
 include "montgomery.circom";
 include "escalarmul/escalarmulfix.circom";
@@ -102,19 +103,19 @@ template BabyAdd() {
     signal delta;
     signal tau;
 
-    var a = 168700;
-    var d = 168696;
+    var a = babyjub_a();
+    var d = babyjub_d();
 
     beta <== pin1.x*pin2.y;
     gamma <== pin1.y*pin2.x;
     delta <== (-a*pin1.x + pin1.y)*(pin2.x + pin2.y);
-    tau <== beta * gamma;
+    tau <== beta*gamma;
     
     pout.x <-- (beta + gamma) / (1 + d*tau);
     (1 + d*tau) * pout.x === (beta + gamma);
 
     pout.y <-- (delta + a*beta - gamma) / (1 - d*tau);
-    (1 - d*tau)*pout.y === (delta + a*beta - gamma);
+    (1 - d*tau) * pout.y === (delta + a*beta - gamma);
 }
 
 
@@ -160,8 +161,8 @@ template BabyCheck() {
     signal x2;
     signal y2;
 
-    var a = 168700;
-    var d = 168696;
+    var a = babyjub_a();
+    var d = babyjub_d();
 
     x2 <== pin.x*pin.x; //x2 = pin.x^2
     y2 <== pin.y*pin.y; //y2 = pin.y^2
@@ -193,10 +194,7 @@ template BabyPbk() {
     // Compile-time comparisons are signed: a tag value above p/2 reads as negative and would
     // pass "< r". Requiring maxvalue >= 0 keeps the check to the range it names.
     assert(in.minvalue > 0 && in.maxvalue >= 0 && in.maxvalue < r);
-    var BASE8[2] = [
-        5299619240641551281634865583518297030282874472190772894086521144482721001553,
-        16950150798460657717958625567821834550301663161624707787222815936182638968203
-    ];
+    var BASE8[2] = babyjub_base8();
 
     component pvkBits = Num2Bits(253);
     pvkBits.in <== in;
