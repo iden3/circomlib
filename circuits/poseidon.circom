@@ -74,6 +74,7 @@ template MixS(t, S, r) {
 }
 
 template PoseidonEx(nInputs, nOuts) {
+    assert(nInputs >= 1 && nInputs <= 16); // the round constants are generated for t = nInputs + 1 in [2, 17]
     signal input inputs[nInputs];
     signal input initialState;
     signal output out[nOuts];

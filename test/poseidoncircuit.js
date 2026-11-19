@@ -130,3 +130,18 @@ forEachCurve("Poseidon Circuit test", function (curve) {
     });
 
 });
+
+forEachCurve("Poseidon arity", function (curve) {
+    this.timeout(100000);
+
+    it("Should not compile Poseidon(17)", async () => {
+        let compiled = false;
+        try {
+            await curve.tester(path.join(__dirname, "circuits", "poseidon17_test.circom"));
+            compiled = true;
+        } catch (err) {
+            assert(err.message.includes("compiler error"));
+        }
+        assert(!compiled, "the circuit should not compile");
+    });
+});
