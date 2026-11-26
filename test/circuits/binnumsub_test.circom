@@ -16,4 +16,4 @@ template A(n) {
     out <== BinNumSub(n)(bits);
 }
 
-component main = A(253);
+component main = A(maxbits() - 2);

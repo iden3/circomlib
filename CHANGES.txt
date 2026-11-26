@@ -206,12 +206,14 @@ Semantics.
 - Conversions whose output is as wide as the prime now add an AliasCheck, so that the
   bits are the unique representation of the value: Num2Bits(n) and Num2BitsNeg(n) when
   n == maxbits() (on BN254, Num2Bits(254) is now as strict as Num2Bits_strict),
-  BinSum and BinNumSum when the output has maxbits() bits, BinSub and BinNumSub when
-  n == maxbits() - 1, Num2Bin and Num2BinNeg when n == maxbits().
+  BinSum and BinNumSum when the output has maxbits() bits, Num2Bin and Num2BinNeg when
+  n == maxbits().
 - Parameters that cannot work are rejected at compile time: Num2Bits(n) and
-  Num2BitsNeg(n) with n > maxbits(), BinSum with an output wider than the field, BinSub
-  with n >= maxbits(), Pedersen(n) with n > 2000, PoseidonEx with more than 16 inputs,
-  BabyPbk unless 0 < in.minvalue and in.maxvalue < l.
+  Num2BitsNeg(n) with n > maxbits(); BinSum(n, ops) and BinNumSum(n, ops) when the
+  largest sum, (2**n - 1) * ops, reaches the prime; BinSub(n) and BinNumSub(n) with
+  n > maxbits() - 2, where 2**n + in[0] - in[1] can reach the prime; Pedersen(n) with
+  n > 2000; PoseidonEx with more than 16 inputs; BabyPbk unless 0 < in.minvalue and
+  in.maxvalue < l.
 - GreaterEqThan and LessEqThan were changed to satisfy tags: they are NOT(LessThan)
   and NOT(GreaterThan). 2.0.5 compared with in + 1, which does not keep the maxbit
   bound. Same result, different constraints.
@@ -293,6 +295,10 @@ Fixes
   poseidon_constants_old.circom and matches circomlibjs.
 - Num2BitsNeg and Num2BinNeg computed a wrong witness for in == 0 when n == maxbits(),
   because 2**n is reduced modulo the prime. The witness for in == 0 is now 0.
+- BinSum and BinSub accepted widths at which their values reach the prime, and then
+  returned a result modulo p: BinSum(251, 7) and BinSub(253) in bn128, BinSum(251, 15)
+  and BinSub(254) in bls12381. BinNumSum and BinNumSub had the same limits. These
+  widths are now rejected at compile time.
 - SMTVerifier decomposed oldKey into bits and never used the result. The decomposition
   was removed; it only added constraints.
 - sha256/main.circom (an example with its own main) wired input a into both operands
@@ -421,20 +427,20 @@ binnum.circom (new)
 
 binnumsub.circom (new)
   - BinNumSub(n): BinSub over BinaryNumber(n) {unique} inputs and output, with its own
-    implementation. Asserts n < maxbits(); adds AliasCheck when n == maxbits() - 1.
+    implementation. Asserts n <= maxbits() - 2, as BinSub.
 
 binnumsum.circom (new)
   - BinNumSum(n, ops): BinSum over BinaryNumber {unique} inputs and output, with its own
     implementation. Same asserts and AliasCheck as BinSum.
 
 binsub.circom
-  - BinSub(n): in[2][n] and out[n] are {binary}. Asserts n < maxbits(). Adds AliasCheck
-    on the result (with the borrow bit) when n == maxbits() - 1.
+  - BinSub(n): in[2][n] and out[n] are {binary}. Asserts n <= maxbits() - 2, so that
+    2**n + in[0] - in[1] stays below the prime.
 
 binsum.circom
   - BinSum(n, ops): in[ops][n] and out[nout] are {binary}. Asserts
-    n + nbits(ops) <= maxbits() and nout <= maxbits(). Adds AliasCheck when
-    nout == maxbits().
+    n + nbits(ops) <= maxbits(), that the largest sum, (2**n - 1) * ops, is below the
+    prime, and nout <= maxbits(). Adds AliasCheck when nout == maxbits().
   - The function nbits(a) moved to bitify.circom (rewritten with shifts; same results
     for a >= 0).
 
