@@ -32,7 +32,10 @@ include "aliascheck.circom";
                            satisfies tag binary
         - Output: out[n + nbits(ops - 1)] -> result of in[0] + ... + in[ops - 1] expressed using n + nbits(ops) bits
                          satisfies tag binary
-         
+        - Requires the largest sum, (2^n - 1) * ops, to be below p. Then lin is the sum itself, nout
+          is its width, and out is its only binary representation (alias-checked when it takes
+          maxbits() bits). Wider instances are refused at compile time.
+
     Example: BinSum(3, 3)([[1, 0, 1], [1, 1, 1], [0, 0, 1]]) = [0, 0, 0, 0, 1]
     
     
@@ -60,6 +63,10 @@ template BinNumSum(n, ops) {
     BinaryNumber(n) input {unique} in[ops];
     BinaryNumber(nout) output {unique} out;
     assert(n + nbits(ops) <= maxbits());
+    // The largest sum must be below p. The assert above keeps 2^n below p, but the product can
+    // still reach p, and then it is reduced: dividing it by ops gives back 2^n - 1 only if it was
+    // not. Without this, BinNumSum(251, 7) in bn128 got nout = 251 and returned the sum minus p.
+    assert(((2**n - 1) * ops) \ ops == 2**n - 1);
     assert(nout <= maxbits());
 
     var lin = 0;
