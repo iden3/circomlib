@@ -41,9 +41,13 @@ Main Constraint:
 pragma circom 2.3.0;
 pragma prime generic;
 
+include "bitify.circom";
+
 template BinSub(n) {
     signal input in[2][n];
     signal output out[n];
+
+    assert (n < maxbits());
 
     signal aux;
 
