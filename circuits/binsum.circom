@@ -20,6 +20,8 @@
  pragma circom 2.1.5;
 
 include "bitify.circom";
+include "aliascheck.circom";
+
 
 // The templates and functions in this file are general and work for any prime field
 
@@ -57,6 +59,8 @@ template BinSum(n, ops) {
     var nout = nbits((2**n -1)*ops);
     input signal {binary} in[ops][n];
     output signal {binary} out[nout];
+    assert(n + nbits(ops) <= maxbits());
+    assert(nout <= maxbits());
 
     var lin = 0;
     var lout = 0;
@@ -89,4 +93,8 @@ template BinSum(n, ops) {
     // Ensure the sum;
 
     lin === lout;
+
+    if (nout == maxbits()){
+        AliasCheck()(out);
+    }
 }
