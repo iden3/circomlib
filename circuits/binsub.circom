@@ -22,6 +22,9 @@ pragma circom 2.1.5;
 // The templates and functions in this file are general and work for any prime field
 
 
+include "bitify.circom";
+
+
 /*
 
 *** BinSub(n): template that receives two inputs of n bits representing values in[0] and in[1] in binary and returns n bits representing the result of in[0] - in[1]
@@ -51,12 +54,17 @@ pragma circom 2.1.5;
           
 */
 
+include "bitify.circom";
+include "aliascheck.circom";
+
 
 template BinSub(n) {
     input signal {binary} in[2][n];
     output signal {binary} out[n];
 
-    signal aux;
+    assert (n < maxbits());
+
+    signal {binary} aux;
 
     var lin = 2**n;
     var lout = 0;
@@ -83,4 +91,15 @@ template BinSub(n) {
 
     // Ensure the sum;
     lin === lout;
+
+    
+
+    // in case the size is maxbits, check that the representation is unique
+    if (n == maxbits() - 1){
+        component check = AliasCheck();
+        for (i=0; i<n; i++) {
+            check.in[i] <== out[i];
+        }
+        check.in[n] <== aux;
+    }
 }
