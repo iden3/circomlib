@@ -71,6 +71,12 @@ Added
   tags it requires and grants; every file states which prime field it works over.
 - circuits/README.md is now an index: where the specifications live, the tags and what
   each asserts, the buses, the field requirement per file, and every template by file.
+- circuits/binnums/: BinaryNumber versions of the 44 templates that take or return a
+  number as signal {binary} x[n]. Each one is a wrapper T_bin around the template T of
+  circuits/, with those arrays as BinaryNumber(n) buses and the same constraints as T;
+  binnums/X.circom includes X.circom, so both can be used in one circuit. Sign_bin
+  requires the bus tag unique on its input. List in circuits/README.md; tests in
+  test/binnums/, which npm test runs as well.
 
 
 Changed interfaces

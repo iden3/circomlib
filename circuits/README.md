@@ -61,6 +61,34 @@ wrappers under `test/circuits` do.
 `smt/smtbuses.circom` adds `SMTVerifierState()` and `SMTProcessorState()` for the
 state machines of the sparse Merkle tree circuits.
 
+## `binnums/`: `BinaryNumber` wrappers
+
+`binnums/` gives a `BinaryNumber(n)` interface to every template that takes or returns a
+number as an array `signal {binary} x[n]`. Each one is a wrapper `T_bin` around the
+template `T` of this directory: it has the same parameters and ports, except that those
+arrays are `BinaryNumber(n)` buses (bit `i` is `x.bits[i]`, tagged `binary`). A wrapper
+only connects its buses to the arrays of `T`, so it has exactly the constraints of `T`,
+and every fix to `T` applies to it.
+
+| Area                  | Wrappers                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| Gates and arithmetic  | `MultiAND_bin`, `BinSum_bin`, `BinSub_bin`                                         |
+| Multiplexers          | `Mux2_bin`..`Mux4_bin`, `MultiMux2_bin`..`MultiMux4_bin` (selector `s`)            |
+| Bits                  | `AliasCheck_bin`, `CompConstant_bin`, `Sign_bin`, `BinaryCheckArray_bin` (output) |
+| Scalar multiplication | `EscalarMul_bin`, `EscalarMulWindow_bin`, `EscalarMulAny_bin`, `EscalarMulAnyOrUnit_bin`, `SegmentMulAny_bin`, `EscalarMulFix_bin`, `SegmentMulFix_bin`, `WindowMulFix_bin` |
+| Pedersen and EdDSA    | `Pedersen_bin`, `Segment_bin`, `Window4_bin` (`Pedersen_bin` also in `pedersen_old`), `EdDSAPedersenVerifier_bin` (`msg`, in both versions) |
+| SHA-256               | `Sha256_bin`, `Sha256compression_bin`, `Ch_t_bin`, `Maj_t_bin`, `Xor3_bin`, `RotR_bin`, `ShR_bin`, `SmallSigma_bin`, `BigSigma_bin`, `SigmaPlus_bin`, `T1_bin`, `T2_bin`, `H_bin`, `K_bin` |
+| SMT                   | `SMTLevIns_bin` (`levIns`), `SMTProcessor_bin` and `SMTProcessorSM_bin` (`fnc`)    |
+
+`binnums/` has the same layout as this directory: `binnums/X.circom` includes `X.circom`
+and holds the wrappers of its templates, so a circuit can include files from both
+directories. `Sign_bin` is the one wrapper that asks for more than its template: its
+input needs the bus tag `unique`, as `Num2Bin(maxbits())` grants it.
+The conversions between numbers and buses are `Num2Bin`, `Bin2Num` and `Num2BinNeg`,
+in `binnum.circom`.
+
+The tests are in `test/binnums/`, over the circuits of `test/circuits/binnums/`.
+
 ## Field
 
 Some files are written for the BN254 scalar field and some work over any prime.
