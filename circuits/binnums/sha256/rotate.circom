@@ -1,0 +1,42 @@
+/*
+    Copyright 2018 0KIMS association.
+
+    This file is part of circom (Zero Knowledge Circuit Compiler).
+
+    circom is a free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    circom is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+    or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public
+    License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with circom. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+pragma circom 2.1.5;
+
+include "../../sha256/rotate.circom";
+include "../../buses.circom";
+
+// BinaryNumber versions of the templates of circuits/sha256/rotate.circom: each _bin template
+// wraps the original one and adds no constraints.
+
+/*
+*** RotR_bin(n, r): RotR(n, r) with its bit-array ports as BinaryNumber buses.
+        Same constraints as RotR; see its description in the original file.
+        - Input: in -> BinaryNumber(n) bus
+        - Output: out -> BinaryNumber(n) bus
+*/
+
+template RotR_bin(n, r) {
+    BinaryNumber(n) input in;
+    BinaryNumber(n) output out;
+
+    component t = RotR(n, r);
+    t.in <== in.bits;
+    out.bits <== t.out;
+}
