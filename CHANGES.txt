@@ -56,8 +56,8 @@ Added
   BinaryNumber(n) (bits[n]; binary). smt/smtbuses.circom: SMTProcessorState,
   SMTVerifierState, the state machines' state as one bus.
 - tags-managing.circom: BinaryCheck, BinaryCheckArray(n), MaxbitCheck(n),
-  MaxbitCheckArray(n, m), MaxValueCheck(ct), MinValueCheck(ct),
-  MinMaxValueCheck(ct1, ct2), MaxAbsValueTagCheck(n). Each adds the constraints that
+  MaxbitCheckArray(n, m), MaxValueCheck(ct), MinMaxValueCheck(ct1, ct2),
+  MaxAbsValueTagCheck(n). Each adds the constraints that
   make a property hold and returns the input carrying the corresponding tag. This is
   how a plain signal acquires a tag that another template requires.
 - binnum.circom: Num2Bin(n), Bin2Num(n), Num2BinNeg(n), the bitify conversions over the
@@ -185,7 +185,7 @@ Fixes
 - MaxAbsValueTagCheck(n) failed to compile for n = 1 and n = 2; the comparator was
   given the bound instead of the bit width.
 - MinMaxValueCheck(0, ct2) compiled into a circuit no input satisfies (ct1 - 1 wraps to
-  p - 1). It is now rejected at compile time, as MinValueCheck(0) already was.
+  p - 1). It is now rejected at compile time.
 - Num2Bin(n) and Num2BinNeg(n) granted {unique} for n > maxbits() without an alias
   check, so two bit patterns could stand for one value. n > maxbits() is now rejected.
 - sha256/main.circom (an example with its own main) wired input a into both operands

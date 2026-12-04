@@ -100,12 +100,12 @@ describe("Tags managing test", function () {
         });
     });
 
-    describe("MaxValueCheck, MinValueCheck and MinMaxValueCheck", function () {
-        // component main = A(100, 7, 10, 20): inmax <= 100, inmin >= 7,
-        // 10 <= inrange <= 20. Each input is driven in turn while the other two
-        // are held at a value the circuit accepts.
+    describe("MaxValueCheck and MinMaxValueCheck", function () {
+        // component main = A(100, 10, 20): inmax <= 100, 10 <= inrange <= 20.
+        // Each input is driven in turn while the other is held at a value the
+        // circuit accepts.
         let cir;
-        const ok = {inmax: 50, inmin: 50, inrange: 15};
+        const ok = {inmax: 50, inrange: 15};
         const withInput = (name, value) => Object.assign({}, ok, {[name]: value});
 
         before( async() => {
@@ -115,30 +115,20 @@ describe("Tags managing test", function () {
         it("Should accept values within the bounds and return them unchanged", async () => {
             const w = await cir.calculateWitness(ok, true);
             await cir.checkConstraints(w);
-            await cir.assertOut(w, {outmax: 50, outmin: 50, outrange: 15}, true);
+            await cir.assertOut(w, {outmax: 50, outrange: 15}, true);
         });
 
         it("Should accept the bounds themselves", async () => {
             await cir.calculateWitness(withInput("inmax", 100), true);
             await cir.calculateWitness(withInput("inmax", 0), true);
-            await cir.calculateWitness(withInput("inmin", 7), true);
             await cir.calculateWitness(withInput("inrange", 10), true);
             await cir.calculateWitness(withInput("inrange", 20), true);
-        });
-
-        it("MinValueCheck should accept a value just below the prime", async () => {
-            await cir.calculateWitness(withInput("inmin", F.e(-1)), true);
         });
 
         it("MaxValueCheck should not satisfy a value above the bound", async () => {
             await shouldNotSatisfy(cir, withInput("inmax", 101));
             // 1000 does not even fit in the nbits(100) = 7 bits used internally
             await shouldNotSatisfy(cir, withInput("inmax", 1000));
-        });
-
-        it("MinValueCheck should not satisfy a value below the bound", async () => {
-            await shouldNotSatisfy(cir, withInput("inmin", 6));
-            await shouldNotSatisfy(cir, withInput("inmin", 0));
         });
 
         it("MinMaxValueCheck should not satisfy a value outside the range", async () => {
@@ -151,14 +141,9 @@ describe("Tags managing test", function () {
         it("Should reject a minimum of 0, which would wrap ct-1 to p-1", async () => {
             await shouldNotCompile(
                 "template A(){ signal input in; signal output out;\n" +
-                "    out <== MinValueCheck(0)(in); }\n" +
-                "component main = A();",
-                "assert(ct >= 1)");
-            await shouldNotCompile(
-                "template A(){ signal input in; signal output out;\n" +
                 "    out <== MinMaxValueCheck(0, 100)(in); }\n" +
                 "component main = A();",
-                "assert(ct1 >= 1)");
+                "assert(ct1 >= 1 && ct2 >= 0)");
         });
     });
 
