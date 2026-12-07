@@ -47,6 +47,8 @@ template Num2Bits(n) {
     signal output out[n];
     var lc1=0;
 
+    assert(n <= maxbits());
+
     var e2=1;
     for (var i = 0; i<n; i++) {
         out[i] <-- (in >> i) & 1;
@@ -109,6 +111,8 @@ template Num2BitsNeg(n) {
     signal input in;
     signal output out[n];
     var lc1=0;
+
+    assert(n <= maxbits());
 
     component isZero;
 
