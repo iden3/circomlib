@@ -164,8 +164,8 @@ template SMTProcessor(nLevels) {
     hash1New.key <== newKey;
     hash1New.value <== newValue;
 
-    component n2bOld = Num2Bits_strict();
-    component n2bNew = Num2Bits_strict();
+    component n2bOld = Num2Bits(254);
+    component n2bNew = Num2Bits(254);
 
     n2bOld.in <== oldKey;
     n2bNew.in <== newKey;
