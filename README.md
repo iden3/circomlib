@@ -14,3 +14,5 @@ This respository contains 3 folders:
 - `test`: tests.
 
 A description of the specific circuit templates for the `circuit` folder will be soon updated.
+
+`circuits/poseidon.circom` is the BN254 Poseidon hash. `circuits/poseidon_bls12_381.circom` is the same optimized permutation over the BLS12-381 scalar field, with Poseidon255 constants for 1 to 16 inputs. Include that file instead of `poseidon.circom` and compile with `circom --prime bls12381`. The template names are unchanged.
