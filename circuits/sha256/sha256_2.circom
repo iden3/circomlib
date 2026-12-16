@@ -17,12 +17,16 @@
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
 pragma circom 2.0.0;
+pragma prime generic;
+
+// The templates and functions in this file are general and work for any prime field with p > 2^216 (checked by an assert in Sha256_2)
 
 include "constants.circom";
 include "sha256compression.circom";
 include "../bitify.circom";
 
 template Sha256_2() {
+    assert(maxbits() > 216); // p > 2^216: Num2Bits(216) gives a unique representation and Bits2Num(216) does not overflow
     input signal a;
     input signal b;
     output signal {maxbit} out;

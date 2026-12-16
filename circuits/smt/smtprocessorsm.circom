@@ -91,6 +91,7 @@ fnc[0]  fnc[1]
 
 ***************************************************************************************************/
 pragma circom 2.0.0;
+pragma prime generic;
 include "smtbuses.circom";
 
 template SMTProcessorSM() {
