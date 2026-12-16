@@ -2,6 +2,7 @@
 // Used like so: sage generate_parameters_grain.sage 1 0 254 2 8 56 0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001
 
 pragma circom 2.0.0;
+pragma prime bn128;
 
 function POSEIDON_C(t) {
     if (t == 2) {

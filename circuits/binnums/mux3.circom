@@ -18,6 +18,7 @@
 */
 
 pragma circom 2.1.5;
+pragma prime generic;
 
 include "../mux3.circom";
 include "../buses.circom";

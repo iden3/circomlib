@@ -18,6 +18,7 @@
 */
 
 pragma circom 2.1.5;
+pragma prime generic;
 
 include "../tags-managing.circom";
 include "../buses.circom";

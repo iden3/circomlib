@@ -17,6 +17,7 @@
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
 pragma circom 2.1.5;
+pragma prime generic;
 
 include "bitify.circom";
 include "binsum.circom";
@@ -211,8 +212,13 @@ template GreaterEqThan(n) {
                              requires tag binary
         - Outputs: sign -> 0 in case in <= prime \ 2, 1 otherwise
                            satisfies tag binary
-         
-          
+
+    The bits are compared as an integer and are not alias-checked: they must be the
+    canonical representation of the value, below the prime, as the output of
+    Num2Bits(maxbits()) or Num2Bits_strict() is. For x < 2^maxbits() - p, the bits of
+    x + p are binary as well and represent x in the field, but Sign reads the integer
+    x + p > p \ 2 and returns 1. Example: the bits of p + 1 give sign = 1, while the
+    bits of 1 give sign = 0.
 */
 
 template Sign() {
