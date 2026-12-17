@@ -49,18 +49,16 @@ To waranty binary outputs:
 /*
     This function calculates the number of extra bits in the output to do the full sum.
  */
- pragma circom 2.0.0;
+pragma circom 2.0.0;
 
 function nbits(a) {
-    var n = 1;
-    var r = 0;
-    while (n-1<a) {
-        r++;
-        n *= 2;
-    }
-    return r;
+   var r = 0;
+   while (a != 0){
+      a = a >> 1;
+      r = r + 1;
+   }
+   return r;
 }
-
 
 template BinSum(n, ops) {
     var nout = nbits((2**n -1)*ops);
