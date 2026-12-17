@@ -17,7 +17,9 @@
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
 pragma circom 2.1.5;
+pragma prime bn128;
 
+include "../babyjub_params.circom";
 include "../montgomery.circom";
 include "../babyjub.circom";
 include "../comparators.circom";
@@ -265,10 +267,7 @@ template EscalarMulAnyOrUnit(n) {
     input Point {insubgrouplorunit, babyedwards} pin; // Point (Twisted format) of order l or (0, 1)
     output Point {babyedwards} pout;           // Point (Twisted format)
 
-    var BASE8[2] = [
-        5299619240641551281634865583518297030282874472190772894086521144482721001553,
-        16950150798460657717958625567821834550301663161624707787222815936182638968203
-    ];
+    var BASE8[2] = babyjub_base8();
     Point {insubgroupl, babyedwards} base8 <== SubgroupLOnlyCheckFix(BASE8)();
 
     // Use BASE8 if pin is the identity

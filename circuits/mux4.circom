@@ -18,6 +18,7 @@
 */
 
 pragma circom 2.1.5;
+pragma prime generic;
 
 // The templates and functions in this file are general and work for any prime field
 

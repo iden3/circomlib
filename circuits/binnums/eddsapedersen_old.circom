@@ -18,6 +18,7 @@
 */
 
 pragma circom 2.1.5;
+pragma prime bn128;
 
 include "../eddsapedersen_old.circom";
 include "../buses.circom";

@@ -17,6 +17,7 @@
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
 pragma circom 2.0.0;
+pragma prime generic;
 
 include "xor3.circom";
 include "rotate.circom";

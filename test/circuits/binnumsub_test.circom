@@ -15,4 +15,4 @@ template A(n) {
     out <== BinNumSub(n)(bits);
 }
 
-component main = A(254);
+component main = A(253);

@@ -18,6 +18,7 @@
 */
 
 pragma circom 2.1.5;
+pragma prime generic;
 
 include "../../sha256/sigma.circom";
 include "../../buses.circom";

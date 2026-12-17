@@ -17,6 +17,7 @@
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
 pragma circom 2.1.5;
+pragma prime generic;
 
 include "aliascheck.circom";
 include "buses.circom";
