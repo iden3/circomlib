@@ -85,6 +85,8 @@ template Num2Bits(n) {
     output signal {binary} out[n];
     var lc1=0;
 
+    assert(n <= maxbits());
+
     var e2=1;
     for (var i = 0; i<n; i++) {
         out[i] <-- (in >> i) & 1;
@@ -109,7 +111,8 @@ template Num2Bits(n) {
                   satisfies tag binary
          
     Example: Assuming p = 11, then Num2Bits_strict()(13) = [0, 1, 0, 0]
-
+    
+    This circuit will be deprecated: the circuit Num2Bits(maxbits()) already includes the check
 */
 
 template Num2Bits_strict() {
@@ -204,6 +207,8 @@ template Num2BitsNeg(n) {
     output signal {binary} out[n];
     var lc1=0;
 
+    assert(n <= maxbits());
+
     component isZero;
 
     isZero = IsZero();
@@ -222,4 +227,9 @@ template Num2BitsNeg(n) {
 
 
     lc1 + isZero.out * 2**n === 2**n - in;
+
+    if (n == maxbits()) {
+       component aliasCheck = AliasCheck();
+       aliasCheck.in <== out;
+    }
 }

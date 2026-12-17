@@ -78,7 +78,7 @@ template EdDSAPoseidonVerifier() {
     hash.inputs[3] <== A.y;
     hash.inputs[4] <== M;
 
-    component h2bits = Num2Bits_strict();
+    component h2bits = Num2Bits(254);
     h2bits.in <== hash.out;
 
 // Calculate second part of the right side:  right2 = h*8*A
