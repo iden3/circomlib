@@ -20,6 +20,13 @@ template Main() {
 
     b2p.out[0] === in[0];
     b2p.out[1] === in[1];
+
+    // Exposed so the encoding itself can be checked, not only the fact that
+    // Point2Bits_Strict and Bits2Point_Strict undo each other.
+    signal output bits[256];
+    for (i=0; i<256; i++) {
+        bits[i] <== p2b.out[i];
+    }
 }
 
 component main = Main();

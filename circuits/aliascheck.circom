@@ -21,13 +21,15 @@ pragma circom 2.0.0;
 include "compconstant.circom";
 
 
+// Checks that in, the maxbits() bits of a value (254 in bn128, 255 in bls12381), is below the prime
 template AliasCheck() {
+    var nb = maxbits();
 
-    signal input in[254];
+    signal input in[nb];
 
     component  compConstant = CompConstant(-1);
 
-    for (var i=0; i<254; i++) in[i] ==> compConstant.in[i];
+    for (var i=0; i<nb; i++) in[i] ==> compConstant.in[i];
 
     compConstant.out === 0;
 }

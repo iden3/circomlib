@@ -21,6 +21,25 @@ pragma circom 2.0.0;
 include "comparators.circom";
 include "aliascheck.circom";
 
+/*
+*** maxbits(): function that returns the number of bits that we use to represent the prime generating the field
+        - Inputs: None
+        - Outputs: number of bits that we use to represent the field
+
+    Example: if we consider the prime p = 11, then maxbits() = 4.
+    It is 254 for bn128 and 255 for bls12381.
+*/
+
+function maxbits(){
+    var n = 1;
+    var r = 1;
+    while(2 * n > n){
+        n = n * 2;
+        r = r + 1;
+    }
+    return r + 1;
+}
+
 
 template Num2Bits(n) {
     signal input in;
@@ -38,15 +57,17 @@ template Num2Bits(n) {
     lc1 === in;
 }
 
+// out has maxbits() bits: 254 in bn128, 255 in bls12381
 template Num2Bits_strict() {
+    var nb = maxbits();
     signal input in;
-    signal output out[254];
+    signal output out[nb];
 
     component aliasCheck = AliasCheck();
-    component n2b = Num2Bits(254);
+    component n2b = Num2Bits(nb);
     in ==> n2b.in;
 
-    for (var i=0; i<254; i++) {
+    for (var i=0; i<nb; i++) {
         n2b.out[i] ==> out[i];
         n2b.out[i] ==> aliasCheck.in[i];
     }
@@ -66,14 +87,16 @@ template Bits2Num(n) {
     lc1 ==> out;
 }
 
+// in has maxbits() bits: 254 in bn128, 255 in bls12381
 template Bits2Num_strict() {
-    signal input in[254];
+    var nb = maxbits();
+    signal input in[nb];
     signal output out;
 
     component aliasCheck = AliasCheck();
-    component b2n = Bits2Num(254);
+    component b2n = Bits2Num(nb);
 
-    for (var i=0; i<254; i++) {
+    for (var i=0; i<nb; i++) {
         in[i] ==> b2n.in[i];
         in[i] ==> aliasCheck.in[i];
     }

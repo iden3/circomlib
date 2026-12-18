@@ -1,13 +1,17 @@
 const chai = require("chai");
 const path = require("path");
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("./helpers/curves");
 
 const buildEddsa = require("circomlibjs").buildEddsa;
 const buildBabyjub = require("circomlibjs").buildBabyjub;
 
 const assert = chai.assert;
 
-describe("EdDSA MiMC test", function () {
+// EdDSAMiMCVerifier uses the MiMC hash of mimc.circom, whose constants were generated for bn128,
+// and it does not compile for any other prime. These tests only run for bn128.
+forEachCurve("EdDSA MiMC test", function (curve) {
+    if (curve.name !== "bn128") return;
+
     let circuit;
     let eddsa;
     let babyJub;
@@ -16,11 +20,11 @@ describe("EdDSA MiMC test", function () {
     this.timeout(100000);
 
     before( async () => {
-        eddsa = await buildEddsa();
-        babyJub = await buildBabyjub();
+        eddsa = await buildEddsa(curve.name);
+        babyJub = await buildBabyjub(curve.name);
         F = babyJub.F;
 
-        circuit = await wasm_tester(path.join(__dirname, "circuits", "eddsamimc_test.circom"));
+        circuit = await curve.tester(path.join(__dirname, "circuits", "eddsamimc_test.circom"));
     });
 
     it("Sign a single number", async () => {

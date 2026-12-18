@@ -66,6 +66,9 @@ include "mux4.circom";
 include "escalarmulw4table.circom";
 include "babyjub.circom";
 
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
+
 template EscalarMulWindow(base, k) {
 
     signal input in[2];

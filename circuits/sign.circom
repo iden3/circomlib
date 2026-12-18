@@ -20,15 +20,17 @@ pragma circom 2.0.0;
 
 include "compconstant.circom";
 
+// sign is 1 if in, the maxbits() bits of a value (254 in bn128, 255 in bls12381), is above (p-1)/2
 template Sign() {
-    signal input in[254];
+    var nb = maxbits();
+    signal input in[nb];
     signal output sign;
 
-    component comp = CompConstant(10944121435919637611123202872628637544274182200208017171849102093287904247808);
+    component comp = CompConstant((-1) \ 2); // (p-1)/2
 
     var i;
 
-    for (i=0; i<254; i++) {
+    for (i=0; i<nb; i++) {
         comp.in[i] <== in[i];
     }
 

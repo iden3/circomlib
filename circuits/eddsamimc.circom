@@ -22,9 +22,13 @@ include "babyjub_params.circom";
 include "compconstant.circom";
 include "pointbits.circom";
 include "mimc.circom";
+include "curves.circom";
 include "bitify.circom";
 include "escalarmulany.circom";
 include "escalarmulfix.circom";
+
+// The templates of this file only work for prime field bn128. The constants of the MiMC hash in
+// mimc.circom were generated for that prime, so the compilation fails for any other prime.
 
 template EdDSAMiMCVerifier() {
     signal input enabled;
@@ -38,6 +42,8 @@ template EdDSAMiMCVerifier() {
     signal input M;
 
     var i;
+
+    assert(CURVE_ID() == 1); // bn128
 
 // Ensure S<Subgroup Order
 

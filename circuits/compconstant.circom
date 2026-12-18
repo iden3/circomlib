@@ -21,12 +21,20 @@ pragma circom 2.0.0;
 include "bitify.circom";
 
 // Returns 1 if in (in binary) > ct
+//
+// in has maxbits() bits: 254 in bn128, 255 in bls12381. They are compared in pairs, from the
+// least significant one. If maxbits() is odd, the last pair has only one bit and the other is 0.
+// Pair i adds 2^i to sum if it is below the pair of ct, and 2^(nparts+1) - 2^i if it is above,
+// so bit nparts of sum is 1 if and only if the most significant pair that differs is above.
 
 template CompConstant(ct) {
-    signal input in[254];
+    var nb = maxbits();
+    var nparts = (nb + 1) \ 2;
+
+    signal input in[nb];
     signal output out;
 
-    signal parts[127];
+    signal parts[nparts];
     signal sout;
 
     var clsb;
@@ -36,16 +44,20 @@ template CompConstant(ct) {
 
     var sum=0;
 
-    var b = (1 << 128) -1;
+    var b = (1 << (nparts + 1)) -1;
     var a = 1;
     var e = 1;
     var i;
 
-    for (i=0;i<127; i++) {
+    for (i=0;i<nparts; i++) {
         clsb = (ct >> (i*2)) & 1;
         cmsb = (ct >> (i*2+1)) & 1;
         slsb = in[i*2];
-        smsb = in[i*2+1];
+        if (i*2+1 < nb) {
+            smsb = in[i*2+1];
+        } else {
+            smsb = 0;
+        }
 
         if ((cmsb==0)&&(clsb==0)) {
             parts[i] <== -b*smsb*slsb + b*smsb + b*slsb;
@@ -66,9 +78,10 @@ template CompConstant(ct) {
 
     sout <== sum;
 
-    component num2bits = Num2Bits(135);
+    // sum < nparts * 2^(nparts+1) <= 2^(nparts+8), as nparts <= 128
+    component num2bits = Num2Bits(nparts + 8);
 
     num2bits.in <== sout;
 
-    out <== num2bits.out[127];
+    out <== num2bits.out[nparts];
 }

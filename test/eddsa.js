@@ -1,7 +1,7 @@
 const chai = require("chai");
 const path = require("path");
 
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("./helpers/curves");
 
 const buildEddsa = require("circomlibjs").buildEddsa;
 const buildBabyjub = require("circomlibjs").buildBabyjub;
@@ -29,7 +29,7 @@ function buffer2bits(buff) {
 }
 
 
-describe("EdDSA test", function () {
+forEachCurve("EdDSA test", function (curve) {
     let circuit;
     let eddsa;
     let babyJub;
@@ -38,14 +38,14 @@ describe("EdDSA test", function () {
     this.timeout(100000);
 
     before( async () => {
-        eddsa = await buildEddsa();
-        babyJub = await buildBabyjub();
+        eddsa = await buildEddsa(curve.name);
+        babyJub = await buildBabyjub(curve.name);
         F = babyJub.F;
-        circuit = await wasm_tester(path.join(__dirname, "circuits", "eddsa_test.circom"));
+        circuit = await curve.tester(path.join(__dirname, "circuits", "eddsa_test.circom"));
     });
 
-
-    it("Sign a single 10 bytes from 0 to 9", async () => {
+    // Signs the 10 bytes from 0 to 9 and returns the circuit inputs for it.
+    function signedInput() {
         const msg = Buffer.from("00010203040506070809", "hex");
 
 //        const prvKey = crypto.randomBytes(32);
@@ -63,13 +63,68 @@ describe("EdDSA test", function () {
 
         assert(eddsa.verifyPedersen(msg, uSignature, pubKey));
 
-        const msgBits = buffer2bits( msg);
-        const r8Bits = buffer2bits( pSignature.slice(0, 32));
-        const sBits = buffer2bits( pSignature.slice(32, 64));
-        const aBits = buffer2bits( pPubKey);
+        return {
+            A: buffer2bits(pPubKey),
+            R8: buffer2bits(pSignature.slice(0, 32)),
+            S: buffer2bits(pSignature.slice(32, 64)),
+            msg: buffer2bits(msg)
+        };
+    }
 
-        const w = await circuit.calculateWitness({A: aBits, R8: r8Bits, S: sBits, msg: msgBits}, true);
+    async function shouldNotSatisfy(input) {
+        try {
+            await circuit.calculateWitness(input, true);
+            assert(false, "the signature should not verify");
+        } catch(err) {
+            assert(err.message.includes("Assert Failed"), err.message);
+        }
+    }
+
+    it("Sign a single 10 bytes from 0 to 9", async () => {
+        const input = signedInput();
+
+        const w = await circuit.calculateWitness(input, true);
 
         await circuit.checkConstraints(w);
+    });
+
+    it("Detect a tampered message", async () => {
+        const input = signedInput();
+
+        input.msg[0] = input.msg[0] === 1n ? 0n : 1n;
+
+        await shouldNotSatisfy(input);
+    });
+
+    it("Detect a tampered signature", async () => {
+        const input = signedInput();
+
+        input.S[0] = input.S[0] === 1n ? 0n : 1n;
+
+        await shouldNotSatisfy(input);
+    });
+
+    it("Detect a signature with S + l, with l the order of the subgroup", async () => {
+        const input = signedInput();
+
+        // S + l gives the same point S*B, so only the check S < l rejects it
+        let s = 0n;
+        for (let i = 0; i < 256; i++) s += input.S[i] << BigInt(i);
+        s += curve.subOrder;
+        assert(s < (1n << 253n));
+        for (let i = 0; i < 256; i++) input.S[i] = (s >> BigInt(i)) & 1n;
+
+        await shouldNotSatisfy(input);
+    });
+
+    // In bn128 y has 254 bits and bit 254 of the encoding of a point must be 0.
+    // In bls12381 y fills the bits 0..254 and there is no such bit.
+    if (curve.name === "bn128") it("Detect a public key with bit 254 set", async () => {
+        const input = signedInput();
+
+        assert.equal(input.A[254], 0n);
+        input.A[254] = 1n;
+
+        await shouldNotSatisfy(input);
     });
 });

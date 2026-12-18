@@ -22,6 +22,9 @@ include "babyjub_params.circom";
 include "bitify.circom";
 include "escalarmulfix.circom";
 
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
+
 /*
     Baby Jubjub elliptic curve
     ==========================
@@ -57,13 +60,25 @@ include "escalarmulfix.circom";
                      = (5299619240641551281634865583518297030282874472190772894086521144482721001553,
                         16950150798460657717958625567821834550301663161624707787222815936182638968203)
                    generates the prime-order subgroup of order l.
+
+    Jubjub elliptic curve
+    =====================
+
+    When the circuit is compiled for bls12381 (circom -p bls12381) the curve of these templates
+    is Jubjub, the twisted Edwards curve defined over the scalar field of BLS12-381 with
+    a = -1 and d = -(10240/10241). It has the same structure: order 8 * l with l prime,
+    identity (0, 1), -(x, y) = (-x, y) and a base point B = 8*G of order l.
+
+    All the parameters are in curves.circom. In this file a, d, l and B are the ones of the
+    curve of the field of the circuit, and the names of Baby Jubjub are used for both.
 */
 
 /*
     (xout, yout) = (x1, y1) + (x2, y2), using the addition law:
         x3 = (x1*y2 + y1*x2) / (1 + d*x1*x2*y1*y2)
         y3 = (y1*y2 - a*x1*x2) / (1 - d*x1*x2*y1*y2)
-    Complete (also valid for doubling and the identity).
+    Complete (also valid for doubling and the identity), because a is a square and d is not,
+    both in Baby Jubjub and in Jubjub.
     Inputs must be on the curve.
 */
 template BabyAdd() {
@@ -131,6 +146,7 @@ template BabyCheck() {
 /*
     (Ax, Ay) = in * B, where B = 8*G is the base point.
     `in` is the secret scalar and must be < 2^253.
+    (l has 251 bits in Baby Jubjub and 252 in Jubjub.)
 */
 template BabyPbk() {
     signal input in;

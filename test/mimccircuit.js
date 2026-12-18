@@ -1,18 +1,21 @@
 const chai = require("chai");
 const path = require("path");
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("./helpers/curves");
 
 const buildMimc7 = require("circomlibjs").buildMimc7;
 
-describe("MiMC Circuit test", function () {
+// The constants of mimc.circom were generated for bn128, so these tests only run for bn128.
+forEachCurve("MiMC Circuit test", function (curve) {
+    if (curve.name !== "bn128") return;
+
     let circuit;
     let mimc7;
 
     this.timeout(100000);
 
     before( async () => {
-        mimc7 = await buildMimc7();
-        circuit = await wasm_tester(path.join(__dirname, "circuits", "mimc_test.circom"));
+        mimc7 = await buildMimc7(curve.name);
+        circuit = await curve.tester(path.join(__dirname, "circuits", "mimc_test.circom"));
     });
 
     it("Should check constrain", async () => {

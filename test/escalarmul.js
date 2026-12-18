@@ -1,6 +1,6 @@
 const chai = require("chai");
 const path = require("path");
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("./helpers/curves");
 const buildBabyjub = require("circomlibjs").buildBabyjub;
 
 const Scalar = require("ffjavascript").Scalar;
@@ -11,27 +11,27 @@ function print(circuit, w, s) {
     console.log(s + ": " + w[circuit.getSignalIdx(s)]);
 }
 
-describe("Exponentioation test", function () {
+forEachCurve("Exponentioation test", function (curve) {
     let babyJub;
     let Fr;
     this.timeout(100000);
 
     before( async () => {
-        babyJub = await buildBabyjub();
+        babyJub = await buildBabyjub(curve.name);
         Fr = babyJub.F;
     });
 
     it("Should generate the Exponentiation table in k=0", async () => {
 
-        const circuit = await wasm_tester(path.join(__dirname, "circuits", "escalarmulw4table_test.circom"));
+        const circuit = await curve.tester(path.join(__dirname, "circuits", "escalarmulw4table_test.circom"));
 
         const w = await circuit.calculateWitness({in: 1});
 
         await circuit.checkConstraints(w);
 
         let g = [
-            Fr.e("5299619240641551281634865583518297030282874472190772894086521144482721001553"),
-            Fr.e("16950150798460657717958625567821834550301663161624707787222815936182638968203")
+            Fr.e(curve.base8[0]),
+            Fr.e(curve.base8[1])
         ];
 
         let dbl= [Fr.e("0"), Fr.e("1")];
@@ -50,15 +50,15 @@ describe("Exponentioation test", function () {
 
     it("Should generate the Exponentiation table in k=3", async () => {
 
-        const circuit = await wasm_tester(path.join(__dirname, "circuits", "escalarmulw4table_test3.circom"));
+        const circuit = await curve.tester(path.join(__dirname, "circuits", "escalarmulw4table_test3.circom"));
 
         const w = await circuit.calculateWitness({in: 1});
 
         await circuit.checkConstraints(w);
 
         let g = [
-            Fr.e("5299619240641551281634865583518297030282874472190772894086521144482721001553"),
-            Fr.e("16950150798460657717958625567821834550301663161624707787222815936182638968203")
+            Fr.e(curve.base8[0]),
+            Fr.e(curve.base8[1])
         ];
 
         for (let i=0; i<12;i++) {
@@ -81,15 +81,15 @@ describe("Exponentioation test", function () {
 
     it("Should exponentiate g^31", async () => {
 
-        const circuit = await wasm_tester(path.join(__dirname, "circuits", "escalarmul_test.circom"));
+        const circuit = await curve.tester(path.join(__dirname, "circuits", "escalarmul_test.circom"));
 
         const w = await circuit.calculateWitness({"in": 31});
 
         await circuit.checkConstraints(w);
 
         let g = [
-            Fr.e("5299619240641551281634865583518297030282874472190772894086521144482721001553"),
-            Fr.e("16950150798460657717958625567821834550301663161624707787222815936182638968203")
+            Fr.e(curve.base8[0]),
+            Fr.e(curve.base8[1])
         ];
 
         let c = [Fr.e(0), Fr.e(1)];
@@ -114,7 +114,7 @@ describe("Exponentioation test", function () {
 
     it("Number of constrains for 256 bits", async () => {
 
-        const circuit = await wasm_tester(path.join(__dirname, "circuits", "escalarmul_test_min.circom"));
+        const circuit = await curve.tester(path.join(__dirname, "circuits", "escalarmul_test_min.circom"));
 
     }).timeout(10000000);
 
