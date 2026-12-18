@@ -18,13 +18,15 @@
 */
 pragma circom 2.1.5;
 
-// The templates and functions of this file only work for finite field F_p = bn128,
-// with the prime number p = 21888242871839275222246405745257275088548364400416034343698204186575808495617.
+include "../curves.circom";
+
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
 
 
 function pointAdd(x1,y1,x2,y2) {
-    var a = 168700;
-    var d = 168696;
+    var a = BABYJUB_A();
+    var d = BABYJUB_D();
 
     var res[2];
     res[0] = (x1*y2 + y1*x2) / (1 + d*x1*x2*y1*y2);

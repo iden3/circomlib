@@ -1,12 +1,12 @@
 const chai = require("chai");
 const path = require("path");
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("./helpers/curves");
 const Scalar = require("ffjavascript").Scalar;
 const buildBabyjub = require("circomlibjs").buildBabyjub;
 
 const assert = chai.assert;
 
-describe("Montgomery test", function () {
+forEachCurve("Montgomery test", function (curve) {
     let babyJub;
     let Fr;
     let circuitE2M;
@@ -22,20 +22,20 @@ describe("Montgomery test", function () {
 
 
     before( async() => {
-        babyJub = await buildBabyjub();
+        babyJub = await buildBabyjub(curve.name);
         Fr = babyJub.F;
         g = [
-            Fr.e("5299619240641551281634865583518297030282874472190772894086521144482721001553"),
-            Fr.e("16950150798460657717958625567821834550301663161624707787222815936182638968203")
+            Fr.e(curve.base8[0]),
+            Fr.e(curve.base8[1])
         ];
 
-        circuitE2M = await wasm_tester(path.join(__dirname, "circuits", "edwards2montgomery.circom"));
+        circuitE2M = await curve.tester(path.join(__dirname, "circuits", "edwards2montgomery.circom"));
         await circuitE2M.loadSymbols();
-        circuitM2E = await wasm_tester(path.join(__dirname, "circuits", "montgomery2edwards.circom"));
+        circuitM2E = await curve.tester(path.join(__dirname, "circuits", "montgomery2edwards.circom"));
         await circuitM2E.loadSymbols();
-        circuitMAdd = await wasm_tester(path.join(__dirname, "circuits", "montgomeryadd.circom"));
+        circuitMAdd = await curve.tester(path.join(__dirname, "circuits", "montgomeryadd.circom"));
         await circuitMAdd.loadSymbols();
-        circuitMDouble = await wasm_tester(path.join(__dirname, "circuits", "montgomerydouble.circom"));
+        circuitMDouble = await curve.tester(path.join(__dirname, "circuits", "montgomerydouble.circom"));
         await circuitMDouble.loadSymbols();
     });
 

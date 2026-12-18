@@ -1,13 +1,13 @@
 const chai = require("chai");
 const path = require("path");
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("./helpers/curves");
 
 const buildEddsa = require("circomlibjs").buildEddsa;
 const buildBabyjub = require("circomlibjs").buildBabyjub;
 
 const assert = chai.assert;
 
-describe("EdDSA Poseidon test", function () {
+forEachCurve("EdDSA Poseidon test", function (curve) {
     let circuit;
     let eddsa;
     let babyJub;
@@ -16,10 +16,10 @@ describe("EdDSA Poseidon test", function () {
     this.timeout(100000);
 
     before( async () => {
-        eddsa = await buildEddsa();
-        babyJub = await buildBabyjub();
+        eddsa = await buildEddsa(curve.name);
+        babyJub = await buildBabyjub(curve.name);
         F = babyJub.F;
-        circuit = await wasm_tester(path.join(__dirname, "circuits", "eddsaposeidon_test.circom"));
+        circuit = await curve.tester(path.join(__dirname, "circuits", "eddsaposeidon_test.circom"));
     });
 
     it("Sign a single number", async () => {
@@ -76,6 +76,32 @@ describe("EdDSA Poseidon test", function () {
         }
     });
 
+
+    it("Detect a signature with S + l, with l the order of the subgroup", async () => {
+        const msg = F.e(1234);
+
+        const prvKey = Buffer.from("0001020304050607080900010203040506070809000102030405060708090001", "hex");
+
+        const pubKey = eddsa.prv2pub(prvKey);
+
+        const signature = eddsa.signPoseidon(prvKey, msg);
+
+        // S + l gives the same point S*B, so only the check S < l rejects it
+        assert(signature.S + curve.subOrder < (1n << 253n));
+        try {
+            await circuit.calculateWitness({
+                enabled: 1,
+                "A.x": F.toObject(pubKey[0]),
+                "A.y": F.toObject(pubKey[1]),
+                "R8.x": F.toObject(signature.R8[0]),
+                "R8.y": F.toObject(signature.R8[1]),
+                S: signature.S + curve.subOrder,
+                M: F.toObject(msg)}, true);
+            assert(false, "the signature should not verify");
+        } catch(err) {
+            assert(err.message.includes("Assert Failed"), err.message);
+        }
+    });
 
     it("Test a dissabled circuit with a bad signature", async () => {
         const msg = F.e(1234);

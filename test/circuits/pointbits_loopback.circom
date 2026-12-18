@@ -19,6 +19,10 @@ template Main() {
     b2p.in <== p2b.out;
 
     b2p.pout === p2b.pin;
+
+    // Exposed so the encoding itself can be checked, not only the fact that
+    // Point2Bits_Strict and Bits2Point_Strict undo each other.
+    BinaryPoint(maxbits()) output bits <== p2b.out;
 }
 
 component main = Main();

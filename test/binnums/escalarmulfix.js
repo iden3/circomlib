@@ -1,6 +1,6 @@
 const chai = require("chai");
 const path = require("path");
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("../helpers/curves");
 const buildBabyjub = require("circomlibjs").buildBabyjub;
 const Scalar = require("ffjavascript").Scalar;
 
@@ -10,7 +10,7 @@ function print(circuit, w, s) {
     console.log(s + ": " + w[circuit.getSignalIdx(s)]);
 }
 
-describe("Escalarmul test (binnums)", function () {
+forEachCurve("Escalarmul test (binnums)", function (curve) {
     let babyJub;
     let Fr;
     let circuit;
@@ -19,9 +19,9 @@ describe("Escalarmul test (binnums)", function () {
 
 
     before( async() => {
-        babyJub = await buildBabyjub();
+        babyJub = await buildBabyjub(curve.name);
         Fr = babyJub.F;
-        circuit = await wasm_tester(path.join(__dirname, "..", "circuits", "binnums", "escalarmulfix_test.circom"));
+        circuit = await curve.tester(path.join(__dirname, "..", "circuits", "binnums", "escalarmulfix_test.circom"));
     });
 
     it("Should generate Same escalar mul", async () => {
@@ -48,8 +48,8 @@ describe("Escalarmul test (binnums)", function () {
 
         const s = Scalar.e("2351960337287830298912035165133676222414898052661454064215017316447594616519");
         const base8 = [
-            Fr.e("5299619240641551281634865583518297030282874472190772894086521144482721001553"),
-            Fr.e("16950150798460657717958625567821834550301663161624707787222815936182638968203")
+            Fr.e(curve.base8[0]),
+            Fr.e(curve.base8[1])
         ];
 
         const w = await circuit.calculateWitness({"e": s}, true);
@@ -65,8 +65,8 @@ describe("Escalarmul test (binnums)", function () {
     it("Should generate scalar mul of the firsts 50 elements", async () => {
 
         const base8 = [
-            Fr.e("5299619240641551281634865583518297030282874472190772894086521144482721001553"),
-            Fr.e("16950150798460657717958625567821834550301663161624707787222815936182638968203")
+            Fr.e(curve.base8[0]),
+            Fr.e(curve.base8[1])
         ];
 
         for (let i=0; i<50; i++) {

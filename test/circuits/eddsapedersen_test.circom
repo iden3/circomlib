@@ -10,44 +10,50 @@ template A(n){
     input signal R8[256];
     input signal S[256];
 
-    A[254] === 0;
-    R8[254] === 0;
-    S[254] === 0;
+    // The inputs are the 256 bit encodings: the bits of the field element (nb of them:
+    // 254 in bn128, 255 in bls12381), zeros up to bit 254 and the sign in bit 255.
+    // A BinaryPoint has no place for those zeros, so they are checked here.
+    var nb = maxbits();
+    for (var i = nb; i < 255; i++) {
+        A[i] === 0;
+        R8[i] === 0;
+        S[i] === 0;
+    }
     
-    BinaryPoint(254) A_aux;
-    BinaryPoint(254) R8_aux;
-    BinaryPoint(254) S_aux;
+    BinaryPoint(nb) A_aux;
+    BinaryPoint(nb) R8_aux;
+    BinaryPoint(nb) S_aux;
 
     signal {binary} msg_aux[n] <==  BinaryCheckArray(n)(msg);
-    component check_a = BinaryCheckArray(255);
-    for (var i = 0; i < 254; i++){
+    component check_a = BinaryCheckArray(nb+1);
+    for (var i = 0; i < nb; i++){
         check_a.in[i] <== A[i];
     }
-    check_a.in[254] <== A[255];
-    for (var i = 0; i < 254; i++){
+    check_a.in[nb] <== A[255];
+    for (var i = 0; i < nb; i++){
         check_a.out[i] ==> A_aux.binY[i];
     }
-    check_a.out[254] ==> A_aux.signX;
+    check_a.out[nb] ==> A_aux.signX;
     
-    component check_R8 = BinaryCheckArray(255);
-    for (var i = 0; i < 254; i++){
+    component check_R8 = BinaryCheckArray(nb+1);
+    for (var i = 0; i < nb; i++){
         check_R8.in[i] <== R8[i];
     }
-    check_R8.in[254] <== R8[255];
-    for (var i = 0; i < 254; i++){
+    check_R8.in[nb] <== R8[255];
+    for (var i = 0; i < nb; i++){
         check_R8.out[i] ==> R8_aux.binY[i];
     }
-    check_R8.out[254] ==> R8_aux.signX;
+    check_R8.out[nb] ==> R8_aux.signX;
     
-    component check_S = BinaryCheckArray(255);
-    for (var i = 0; i < 254; i++){
+    component check_S = BinaryCheckArray(nb+1);
+    for (var i = 0; i < nb; i++){
         check_S.in[i] <== S[i];
     }
-    check_S.in[254] <== S[255];
-    for (var i = 0; i < 254; i++){
+    check_S.in[nb] <== S[255];
+    for (var i = 0; i < nb; i++){
         check_S.out[i] ==> S_aux.binY[i];
     }
-    check_S.out[254] ==> S_aux.signX;
+    check_S.out[nb] ==> S_aux.signX;
 
     
     EdDSAPedersenVerifier(n)(msg_aux, A_aux, R8_aux, S_aux);

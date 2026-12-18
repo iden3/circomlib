@@ -1,15 +1,13 @@
 const path = require("path");
-const wasm_tester = require("circom_tester").wasm;
-const F1Field = require("ffjavascript").F1Field;
+const { forEachCurve } = require("../helpers/curves");
 const Scalar = require("ffjavascript").Scalar;
-exports.p = Scalar.fromString("21888242871839275222246405745257275088548364400416034343698204186575808495617");
-const Fr = new F1Field(exports.p);
 
-describe("Mux4 test (binnums)", function() {
+forEachCurve("Mux4 test (binnums)", function (curve) {
+    const Fr = curve.F;
     this.timeout(100000);
     it("Should create a constant multiplexer 4", async () => {
 
-        const circuit = await wasm_tester(path.join(__dirname, "..", "circuits", "binnums", "mux4_1.circom"));
+        const circuit = await curve.tester(path.join(__dirname, "..", "circuits", "binnums", "mux4_1.circom"));
 
         const ct16 = [
             Fr.e("123"),
@@ -41,7 +39,7 @@ describe("Mux4 test (binnums)", function() {
 
     it("Should create a constant multiplexer 3", async () => {
 
-        const circuit = await wasm_tester(path.join(__dirname, "..", "circuits", "binnums", "mux3_1.circom"));
+        const circuit = await curve.tester(path.join(__dirname, "..", "circuits", "binnums", "mux3_1.circom"));
 
         const ct8 = [
             Fr.e("37"),
@@ -64,7 +62,7 @@ describe("Mux4 test (binnums)", function() {
     });
     it("Should create a constant multiplexer 2", async () => {
 
-        const circuit = await wasm_tester(path.join(__dirname, "..", "circuits", "binnums", "mux2_1.circom"));
+        const circuit = await curve.tester(path.join(__dirname, "..", "circuits", "binnums", "mux2_1.circom"));
 
         const ct4 = [
             Fr.e("37"),

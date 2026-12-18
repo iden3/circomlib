@@ -23,8 +23,8 @@ include "../babyjub.circom";
 include "../comparators.circom";
 include "../buses.circom";
 
-// The templates and functions of this file only work for finite field F_p = bn128,
-// with the prime number p = 21888242871839275222246405745257275088548364400416034343698204186575808495617.
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
 
 /*
     Variable-base scalar multiplication on Baby Jubjub: pout = (sum_i e[i]*2^i) * pin,
@@ -105,7 +105,8 @@ template BitElementMulAny() {
 
     Safety (pin of prime order l, pin != O): at step i the accumulator is k*pin
     with 1 <= k <= 2^i - 1 and the doubler holds 2^i * pin. They are never equal,
-    and never opposite while k + 2^i < l, which holds for n <= 250.
+    and never opposite while k + 2^i < l, which holds for n <= 250
+    (l > 2^250 in Baby Jubjub and l > 2^251 in Jubjub).
 */
 
 template SegmentMulAny(n, Id) {
@@ -265,10 +266,7 @@ template EscalarMulAnyOrUnit(n) {
     input Point {insubgrouplorunit, babyedwards} pin; // Point (Twisted format) of order l or (0, 1)
     output Point {babyedwards} pout;           // Point (Twisted format)
 
-    var BASE8[2] = [
-        5299619240641551281634865583518297030282874472190772894086521144482721001553,
-        16950150798460657717958625567821834550301663161624707787222815936182638968203
-    ];
+    var BASE8[2] = BABYJUB_BASE8();
     Point {insubgroupl, babyedwards} base8 <== SubgroupLOnlyCheckFix(BASE8)();
 
     // Use BASE8 if pin is the identity

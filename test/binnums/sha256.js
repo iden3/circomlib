@@ -1,16 +1,13 @@
 const chai = require("chai");
 const path = require("path");
 const crypto = require("crypto");
-const F1Field = require("ffjavascript").F1Field;
 const Scalar = require("ffjavascript").Scalar;
-exports.p = Scalar.fromString("21888242871839275222246405745257275088548364400416034343698204186575808495617");
-const Fr = new F1Field(exports.p);
 
 const assert = chai.assert;
 
 const sha256 = require("../helpers/sha256");
 
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("../helpers/curves");
 
 // const printSignal = require("../helpers/printsignal");
 
@@ -37,7 +34,8 @@ function bitArray2buffer(a) {
 }
 
 
-describe("SHA256 test (binnums)", function () {
+forEachCurve("SHA256 test (binnums)", function (curve) {
+    const Fr = curve.F;
     this.timeout(100000);
 
 
@@ -53,7 +51,7 @@ describe("SHA256 test (binnums)", function () {
     });
 
     it("Should calculate a hash of 2 compressor", async () => {
-        const cir = await wasm_tester(path.join(__dirname, "..", "circuits", "binnums", "sha256_test512.circom"));
+        const cir = await curve.tester(path.join(__dirname, "..", "circuits", "binnums", "sha256_test512.circom"));
 
         const b = new Buffer.alloc(64);
         for (let i=0; i<64; i++) {
@@ -74,7 +72,7 @@ describe("SHA256 test (binnums)", function () {
 
     }).timeout(1000000);
     it ("Should calculate a hash of 2 compressor", async () => {
-        const cir = await wasm_tester(path.join(__dirname, "..", "circuits", "binnums", "sha256_test448.circom"));
+        const cir = await curve.tester(path.join(__dirname, "..", "circuits", "binnums", "sha256_test448.circom"));
 
         const testStr = "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq";
 

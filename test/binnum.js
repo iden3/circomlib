@@ -4,12 +4,9 @@ const path = require("path");
 const assert = chai.assert;
 
 const Scalar = require("ffjavascript").Scalar;
-const F1Field = require("ffjavascript").F1Field;
 const utils = require("ffjavascript").utils;
-const q = Scalar.fromString("21888242871839275222246405745257275088548364400416034343698204186575808495617");
-const F = new F1Field(q);
 
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("./helpers/curves");
 
 function print(circuit, w, s) {
     console.log(s + ": " + w[circuit.getSignalIdx(s)]);
@@ -19,42 +16,45 @@ function getBits(v, n) {
     const res = [];
     for (let i=0; i<n; i++) {
         if (Scalar.isOdd(Scalar.shr(v,i))) {
-            res.push(F.one);
+            res.push(1n);
         } else {
-            res.push(F.zero);
+            res.push(0n);
         }
     }
     return res;
 }
 
 
-describe("Binnum test", function () {
+forEachCurve("Binnum test", function (curve) {
+    const q = curve.p;
+    const F = curve.F;
+    const n = curve.nBits; // bits of the prime
     this.timeout(100000);
 
     let cir;
     before( async() => {
 
-        cir = await wasm_tester(path.join(__dirname, "circuits", "binnum_test.circom"));
+        cir = await curve.tester(path.join(__dirname, "circuits", "binnum_test.circom"));
     });
 
     it("Satisfy the binnumtest 0", async () => {
-        const inp = getBits(0, 254);
+        const inp = getBits(0, n);
         await cir.calculateWitness({in: 0, inb: inp,}, true);
     });
 
     it("Satisfy the binnumtest 3", async () => {
-        const inp = getBits(3, 254);
+        const inp = getBits(3, n);
         await cir.calculateWitness({in: 3, inb: inp}, true);
     });
 
     it("Satisfy the binnumtest q-1", async () => {
-        const inp = getBits(F.e(-1), 254);
+        const inp = getBits(F.e(-1), n);
         // console.log(JSON.stringify(utils.stringifyBigInts(inp)));
         await cir.calculateWitness({in: F.e(-1), inb: inp}, true);
     });
 
     it("Should not satisfy an input of q", async () => {
-        const inp = getBits(q, 254);
+        const inp = getBits(q, n);
         try {
             await cir.calculateWitness({in: q, inb: inp}, true);
             assert(false);
@@ -64,8 +64,8 @@ describe("Binnum test", function () {
     });
 
     it("Should not satisfy all ones", async () => {
-        const allones = Scalar.sub(Scalar.shl(1, 254) , 1);
-        const inp = getBits(allones , 254);
+        const allones = Scalar.sub(Scalar.shl(1, n) , 1);
+        const inp = getBits(allones , n);
         try {
             await cir.calculateWitness({in: allones, inb: inp}, true);
             assert(false);

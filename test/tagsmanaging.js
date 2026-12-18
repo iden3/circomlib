@@ -6,11 +6,8 @@ const fs = require("fs");
 const assert = chai.assert;
 
 const Scalar = require("ffjavascript").Scalar;
-const F1Field = require("ffjavascript").F1Field;
-const q = Scalar.fromString("21888242871839275222246405745257275088548364400416034343698204186575808495617");
-const F = new F1Field(q);
 
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("./helpers/curves");
 
 const tagsManaging = path.join(__dirname, "..", "circuits", "tags-managing.circom");
 
@@ -27,13 +24,13 @@ async function shouldNotSatisfy(cir, input) {
 
 // Bad parameters are rejected by asserts over the parameters themselves, which
 // the compiler evaluates, so these circuits never get as far as a witness.
-async function shouldNotCompile(body, expected) {
+async function shouldNotCompile(curve, body, expected) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "circomlib-tags-"));
     const file = path.join(dir, "invalid.circom");
     fs.writeFileSync(file, "pragma circom 2.1.5;\n" +
         "include \"" + tagsManaging + "\";\n" + body);
     try {
-        await wasm_tester(file);
+        await curve.tester(file);
         assert(false, "the circuit should not compile");
     } catch (err) {
         assert(err.message.includes("False assert reached"), err.message);
@@ -44,13 +41,15 @@ async function shouldNotCompile(body, expected) {
 }
 
 
-describe("Tags managing test", function () {
+forEachCurve("Tags managing test", function (curve) {
+    const q = curve.p;
+    const F = curve.F;
     this.timeout(100000);
 
     describe("BinaryCheck and BinaryCheckArray", function () {
         let cir;
         before( async() => {
-            cir = await wasm_tester(path.join(__dirname, "circuits", "tagsmanaging_binary_test.circom"));
+            cir = await curve.tester(path.join(__dirname, "circuits", "tagsmanaging_binary_test.circom"));
         });
 
         it("Should accept binary values and return them unchanged", async () => {
@@ -76,7 +75,7 @@ describe("Tags managing test", function () {
         // component main = A(8, 2), so the bound is 2**8 - 1 = 255
         let cir;
         before( async() => {
-            cir = await wasm_tester(path.join(__dirname, "circuits", "tagsmanaging_maxbit_test.circom"));
+            cir = await curve.tester(path.join(__dirname, "circuits", "tagsmanaging_maxbit_test.circom"));
         });
 
         it("Should accept values that fit in 8 bits, bounds included", async () => {
@@ -109,7 +108,7 @@ describe("Tags managing test", function () {
         const withInput = (name, value) => Object.assign({}, ok, {[name]: value});
 
         before( async() => {
-            cir = await wasm_tester(path.join(__dirname, "circuits", "tagsmanaging_value_test.circom"));
+            cir = await curve.tester(path.join(__dirname, "circuits", "tagsmanaging_value_test.circom"));
         });
 
         it("Should accept values within the bounds and return them unchanged", async () => {
@@ -139,7 +138,7 @@ describe("Tags managing test", function () {
         });
 
         it("Should reject a minimum of 0, which would wrap ct-1 to p-1", async () => {
-            await shouldNotCompile(
+            await shouldNotCompile(curve,
                 "template A(){ signal input in; signal output out;\n" +
                 "    out <== MinMaxValueCheck(0, 100)(in); }\n" +
                 "component main = A();",
@@ -155,7 +154,7 @@ describe("Tags managing test", function () {
         const withInput = (name, value) => Object.assign({}, ok, {[name]: value});
 
         before( async() => {
-            cir = await wasm_tester(path.join(__dirname, "circuits", "tagsmanaging_maxabs_test.circom"));
+            cir = await curve.tester(path.join(__dirname, "circuits", "tagsmanaging_maxabs_test.circom"));
         });
 
         it("Should accept the whole range [-n, n] and return the input unchanged", async () => {
@@ -179,8 +178,8 @@ describe("Tags managing test", function () {
         });
 
         it("Should accept the largest n, 2^(maxbits() - 3) - 1", async () => {
-            const wide = await wasm_tester(path.join(__dirname, "circuits", "tagsmanaging_maxabs_wide_test.circom"));
-            const n = (1n << 251n) - 1n;
+            const wide = await curve.tester(path.join(__dirname, "circuits", "tagsmanaging_maxabs_wide_test.circom"));
+            const n = (1n << BigInt(curve.nBits - 3)) - 1n;
             for (const v of [n, F.e(-n), 0n]) {
                 const w = await wide.calculateWitness({in: v}, true);
                 await wide.checkConstraints(w);
@@ -193,8 +192,8 @@ describe("Tags managing test", function () {
             // 201 / 2 is field division: n = (p + 201) / 2, whose double wraps to 201.
             // Before n itself was bounded this compiled, accepted only inputs near p / 2
             // and passed a consumer's assert(out.max_abs <= 100).
-            for (const n of ["2**251", "201 / 2", "1 / 2", "-1"]) {
-                await shouldNotCompile(
+            for (const n of ["2**" + (curve.nBits - 3), "201 / 2", "1 / 2", "-1"]) {
+                await shouldNotCompile(curve,
                     "template A(){ signal input in; signal output {max_abs} out;\n" +
                     "    out <== MaxAbsValueTagCheck(" + n + ")(in); }\n" +
                     "component main = A();",

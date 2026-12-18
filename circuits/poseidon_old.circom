@@ -1,13 +1,15 @@
 pragma circom 2.1.5;
 
 
-// The templates of this file only work for prime field bn128 (21888242871839275222246405745257275088548364400416034343698204186575808495617).
-// The round structure is field-agnostic and compiles for any prime, but the round constants in
-// poseidon_constants_old.circom were generated for this prime and the round numbers were chosen for its
-// security level. Compiled for another prime the constants are reduced modulo it and the result is
-// a function with no specification and no security analysis.
+// The templates of this file work for the prime fields of bn128 and of bls12381.
+// The round structure is field-agnostic, but the round constants are generated for a prime and the
+// round numbers are chosen for its security level, so each field has its own constants:
+// poseidon_constants_old.circom for bn128 and poseidon_constants_old_bls12381.circom for bls12381.
+// The round numbers are the same in both. The compilation fails for any other prime (see curves.circom).
 
 include "./poseidon_constants_old.circom";
+include "./poseidon_constants_old_bls12381.circom";
+include "./curves.circom";
 
 
 /*
@@ -98,8 +100,16 @@ template Poseidon(nInputs) {
     var t = nInputs + 1;
     var nRoundsF = 8;
     var nRoundsP = N_ROUNDS_P[t - 2];
-    var C[t*(nRoundsF + nRoundsP)] = POSEIDON_C(t);
-    var M[t][t] = POSEIDON_M(t);
+    // The constants of the field of the circuit
+    var C[t*(nRoundsF + nRoundsP)];
+    var M[t][t];
+    if (CURVE_ID() == 1) {
+        C = POSEIDON_C(t);
+        M = POSEIDON_M(t);
+    } else {
+        C = POSEIDON_C_BLS12381(t);
+        M = POSEIDON_M_BLS12381(t);
+    }
 
     component ark[nRoundsF + nRoundsP];
     component sigmaF[nRoundsF][t];

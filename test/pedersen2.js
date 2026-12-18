@@ -5,10 +5,10 @@ const Scalar = require("ffjavascript").Scalar;
 const buildPedersenHash = require("circomlibjs").buildPedersenHash;
 const buildBabyJub = require("circomlibjs").buildBabyjub;
 
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("./helpers/curves");
 
 
-describe("Pedersen test", function() {
+forEachCurve("Pedersen test", function (curve) {
     let babyJub
     let pedersen;
     let F;
@@ -16,10 +16,10 @@ describe("Pedersen test", function() {
     this.timeout(100000);
     before( async() => {
 
-        babyJub = await buildBabyJub();
+        babyJub = await buildBabyJub(curve.name);
         F = babyJub.F;
-        pedersen = await buildPedersenHash();
-        circuit = await wasm_tester(path.join(__dirname, "circuits", "pedersen2_test.circom"));
+        pedersen = await buildPedersenHash(curve.name);
+        circuit = await curve.tester(path.join(__dirname, "circuits", "pedersen2_test.circom"));
     });
     it("Should pedersen at zero", async () => {
 

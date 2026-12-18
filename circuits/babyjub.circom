@@ -23,9 +23,10 @@ include "montgomery.circom";
 include "escalarmul/escalarmulfix.circom";
 include "comparators.circom";
 include "buses.circom";
+include "curves.circom";
 
-// The templates and functions of this file only work for finite field F_p = bn128,
-// with the prime number p = 21888242871839275222246405745257275088548364400416034343698204186575808495617.
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
 
 /*
     Baby Jubjub elliptic curve
@@ -62,11 +63,22 @@ include "buses.circom";
                      = (5299619240641551281634865583518297030282874472190772894086521144482721001553,
                         16950150798460657717958625567821834550301663161624707787222815936182638968203)
                    generates the prime-order subgroup of order l.
+
+    Jubjub elliptic curve
+    =====================
+
+    When the circuit is compiled for bls12381 (circom -p bls12381) the curve of these templates
+    is Jubjub, the twisted Edwards curve defined over the scalar field of BLS12-381 with
+    a = -1 and d = -(10240/10241). It has the same structure: order 8 * l with l prime,
+    identity (0, 1), -(x, y) = (-x, y) and a base point B = 8*G of order l.
+
+    All the parameters are in curves.circom. In this file a, d, l and B are the ones of the
+    curve of the field of the circuit, and the names of Baby Jubjub are used for both.
 */
 
 /*
-    spec tag babyedwards: 168700*(p.x)^2 + (p.y)^2 = 1 + 168696*(p.x)^2*(p.y)^2
-    spec tag babymontgomery: (p.y)^2 = (p.x)^3 + 168698*(p.x)^2 + p.x
+    spec tag babyedwards: a*(p.x)^2 + (p.y)^2 = 1 + d*(p.x)^2*(p.y)^2
+    spec tag babymontgomery: B*(p.y)^2 = (p.x)^3 + A*(p.x)^2 + p.x, with A = 2*(a+d)/(a-d) and B = 4/(a-d)
     informal spec insubgroupl: the point only belongs to the subgroup of order l of the curve (and no other subgroup).
     informal spec insubgrouplorunit: the point belongs to the subgroup of order l of the curve, i.e. it has order l or it is the identity (0, 1).
 */
@@ -82,7 +94,7 @@ include "buses.circom";
     [xout, yout] = [x1, y1] + [x2, y2] = [ --------------------- , --------------------- ]
                                             1 + d * x1*x2*y1*y2     1 - d * x1*x2*y1*y2     
 
-    On Baby-Jubjub a is a square and d is not, so by the Bernstein-Lange criterion this law
+    On Baby-Jubjub, and on Jubjub, a is a square and d is not, so by the Bernstein-Lange criterion this law
     is complete: neither denominator can vanish for points on the curve. The template is
     therefore correct for any two points, including equal ones and the identity, and needs
     no precondition from the caller. MontgomeryAdd in montgomery.circom is cheaper but
@@ -101,8 +113,8 @@ template BabyAdd() {
     signal delta;
     signal tau;
 
-    var a = 168700;
-    var d = 168696;
+    var a = BABYJUB_A();
+    var d = BABYJUB_D();
 
     beta <== pin1.x*pin2.y;
     gamma <== pin1.y*pin2.x;
@@ -146,7 +158,8 @@ template BabyDbl() {
                                       attached to point out it is a point of the Baby-Jubjub curve in twisted Edwards form
         
     The set of solutions of BabyCheck()(p) are the points of the Baby-Jubjub curve in twisted Edwards form.
-    They must fulfil the equation a*x^2 + y^2 = 1 + d*x^2*y^2, a = 168700, d = 168696.
+    They must fulfil the equation a*x^2 + y^2 = 1 + d*x^2*y^2, with the a and d of the curve
+    (a = 168700, d = 168696 in Baby Jubjub).
     
 */
 
@@ -159,8 +172,8 @@ template BabyCheck() {
     signal x2;
     signal y2;
 
-    var a = 168700;
-    var d = 168696;
+    var a = BABYJUB_A();
+    var d = BABYJUB_D();
 
     x2 <== pin.x*pin.x; //x2 = pin.x^2
     y2 <== pin.y*pin.y; //y2 = pin.y^2
@@ -177,6 +190,9 @@ template BabyCheck() {
                and returns the point of the Baby-Jubjub curve in twisted Edwards form in * P, with P being the point
                P = (5299619240641551281634865583518297030282874472190772894086521144482721001553, 16950150798460657717958625567821834550301663161624707787222815936182638968203)
 
+               These are the values of Baby Jubjub. In Jubjub r and P are the order l and the base point
+               of that curve: BABYJUB_SUBORDER() and BABYJUB_BASE8() of curves.circom.
+
 This template is used to extract the public key from the private key.
         - Inputs: in -> field value in [1,r-1]
         - Outputs: A = (x, y) -> two field values representing a point of the curve in Edwards form, in * P = A
@@ -188,15 +204,13 @@ template BabyPbk() {
     output Point {babyedwards} A;
 
 
-    var r = 2736030358979909402780800718157159386076813972158567259200215660948447373041;
+    var r = BABYJUB_SUBORDER();
     // Compile-time comparisons are signed: a tag value above p/2 reads as negative and would
     // pass "< r". Requiring maxvalue >= 0 keeps the check to the range it names.
     assert(in.minvalue > 0 && in.maxvalue >= 0 && in.maxvalue < r);
-    var BASE8[2] = [
-        5299619240641551281634865583518297030282874472190772894086521144482721001553,
-        16950150798460657717958625567821834550301663161624707787222815936182638968203
-    ];
+    var BASE8[2] = BABYJUB_BASE8();
 
+    // r has 251 bits in Baby Jubjub and 252 in Jubjub
     component pvkBits = Num2Bits(253);
     pvkBits.in <== in;
 
@@ -253,48 +267,24 @@ template CheckandAddSubgroupLOrUnit() {
 
     Each of these points has been checked to be on the curve, to have x != 0 and to satisfy
     l * P = O, so it has order l. A new constant base must be checked and added here.
+
+    The points are the ones of the curve of the field of the circuit: BABYJUB_BASE8() and
+    PEDERSEN_BASES() of curves.circom, for Baby Jubjub and for Jubjub.
 */
 
 function isSubgroupLPoint(x, y) {
     //Component x of all these points must be different.
-    var POINTS[11][2] = [
-        // BASE8 (babyjub.circom, eddsa*.circom)
-        [5299619240641551281634865583518297030282874472190772894086521144482721001553,
-         16950150798460657717958625567821834550301663161624707787222815936182638968203],
-        // Pedersen BASE[0] (pedersen.circom)
-        [10457101036533406547632367118273992217979173478358440826365724437999023779287,
-         19824078218392094440610104313265183977899662750282163392862422243483260492317],
-        // Pedersen BASE[1] (pedersen.circom)
-        [2671756056509184035029146175565761955751135805354291559563293617232983272177,
-         2663205510731142763556352975002641716101654201788071096152948830924149045094],
-        // Pedersen BASE[2] (pedersen.circom)
-        [5802099305472655231388284418920769829666717045250560929368476121199858275951,
-         5980429700218124965372158798884772646841287887664001482443826541541529227896],
-        // Pedersen BASE[3] (pedersen.circom)
-        [7107336197374528537877327281242680114152313102022415488494307685842428166594,
-         2857869773864086953506483169737724679646433914307247183624878062391496185654],
-        // Pedersen BASE[4] (pedersen.circom)
-        [20265828622013100949498132415626198973119240347465898028410217039057588424236,
-         1160461593266035632937973507065134938065359936056410650153315956301179689506],
-        // Pedersen BASE[5] (pedersen.circom)
-        [1487999857809287756929114517587739322941449154962237464737694709326309567994,
-         14017256862867289575056460215526364897734808720610101650676790868051368668003],
-        // Pedersen BASE[6] (pedersen.circom)
-        [14618644331049802168996997831720384953259095788558646464435263343433563860015,
-         13115243279999696210147231297848654998887864576952244320558158620692603342236],
-        // Pedersen BASE[7] (pedersen.circom)
-        [6814338563135591367010655964669793483652536871717891893032616415581401894627,
-         13660303521961041205824633772157003587453809761793065294055279768121314853695],
-        // Pedersen BASE[8] (pedersen.circom)
-        [3571615583211663069428808372184817973703476260057504149923239576077102575715,
-         11981351099832644138306422070127357074117642951423551606012551622164230222506],
-        // Pedersen BASE[9] (pedersen.circom)
-        [18597552580465440374022635246985743886550544261632147935254624835147509493269,
-         6753322320275422086923032033899357299485124665258735666995435957890214041481]
-    ];
 
-    for (var i = 0; i < 11; i++) {
-        if (x == POINTS[i][0] && y == POINTS[i][1]) {
+    // BASE8 (babyjub.circom, eddsa*.circom)
+    var BASE8[2] = BABYJUB_BASE8();
+    if (x == BASE8[0] && y == BASE8[1]) {
+        return 1;
+    }
+
+    // Pedersen BASE[0..9] (pedersen.circom)
+    var PBASE[10][2] = PEDERSEN_BASES();
+    for (var i = 0; i < 10; i++) {
+        if (x == PBASE[i][0] && y == PBASE[i][1]) {
             return 1;
         }
     }

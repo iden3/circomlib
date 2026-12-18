@@ -27,7 +27,7 @@
     "@noble/hashes": "^1.7.1",
     "chai": "^4.3.4",
     "circom_tester": "0.0.21",
-    "circomlibjs": "^0.1.7",
+    "circomlibjs": "^0.2.0",
     "mocha": "^11.1.0"
   }
 }

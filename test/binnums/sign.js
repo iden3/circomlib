@@ -1,19 +1,19 @@
 const path = require("path");
 const Scalar = require("ffjavascript").Scalar;
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("../helpers/curves");
 
-const q = Scalar.fromString("21888242871839275222246405745257275088548364400416034343698204186575808495617");
 
 // Sign_bin requires the bus tag unique, so the test circuit gets a field value and
-// decomposes it with Num2Bin(254). Non-canonical bit patterns (the bits of q, or of
-// 2^254 - 1, which the array test feeds to Sign) cannot reach Sign_bin.
+// decomposes it with Num2Bin(maxbits()). Non-canonical bit patterns (the bits of q, or
+// all ones, which the array test feeds to Sign) cannot reach Sign_bin.
 
-describe("Sign test (binnums)", function() {
+forEachCurve("Sign test (binnums)", function (curve) {
+    const q = curve.p;
     let circuit;
     this.timeout(100000);
 
     before( async() => {
-        circuit = await wasm_tester(path.join(__dirname, "..", "circuits", "binnums", "sign_test.circom"));
+        circuit = await curve.tester(path.join(__dirname, "..", "circuits", "binnums", "sign_test.circom"));
     });
 
     const cases = [

@@ -1,7 +1,7 @@
 const path = require("path");
 
 const Scalar = require("ffjavascript").Scalar;
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("../helpers/curves");
 
 function print(circuit, w, s) {
     console.log(s + ": " + w[circuit.getSignalIdx(s)]);
@@ -20,13 +20,13 @@ async function checkSub(_a,_b, circuit) {
     await circuit.assertOut(w, {out: res});
 }
 
-describe("BinSub test (binnums)", function () {
+forEachCurve("BinSub test (binnums)", function (curve) {
 
     this.timeout(100000);
 
     let circuit;
     before( async() => {
-        circuit = await wasm_tester(path.join(__dirname, "..", "circuits", "binnums", "binsub_test.circom"));
+        circuit = await curve.tester(path.join(__dirname, "..", "circuits", "binnums", "binsub_test.circom"));
     });
 
     it("Should check variuos ege cases", async () => {

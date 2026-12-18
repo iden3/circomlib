@@ -41,8 +41,8 @@ not carry it yet, pass the signal through the matching template in
 | `minvalue`       | `in >= in.minvalue`                                        |
 | `max_abs`        | `-in.max_abs <= in <= in.max_abs`                          |
 | `unique`         | the bits of a `BinaryNumber` represent a value below `p`   |
-| `babyedwards`    | `168700*x^2 + y^2 = 1 + 168696*x^2*y^2`                    |
-| `babymontgomery` | `y^2 = x^3 + 168698*x^2 + x`                               |
+| `babyedwards`    | `a*x^2 + y^2 = 1 + d*x^2*y^2`, with the `a` and `d` of the curve (see [Field](#field)) |
+| `babymontgomery` | `B*y^2 = x^3 + A*x^2 + x`, with `A = 2(a+d)/(a-d)` and `B = 4/(a-d)` |
 
 Tags on the inputs of the `main` component are assumed, never checked. A circuit
 whose `main` takes untrusted input must therefore add the checks itself, as the
@@ -91,21 +91,39 @@ The tests are in `test/binnums/`, over the circuits of `test/circuits/binnums/`.
 
 ## Field
 
-Some files are written for the BN254 scalar field and some work over any prime.
-Each file says which at the top; the summary is:
+Some files work over any prime and some need one of the two supported curves. The curve is not
+a parameter of the templates: it is the one whose scalar field circom compiles for.
+
+| circom option        | Field (`maxbits()`)             | Embedded curve | `a`      | `d`               | Order of the prime subgroup |
+| -------------------- | ------------------------------- | -------------- | -------- | ----------------- | --------------------------- |
+| `-p bls12381`        | BLS12-381 scalar field (255)    | Jubjub         | `-1`     | `-(10240/10241)`  | 252 bits                    |
+| `-p bn128` (default) | BN254 scalar field (254)        | Baby Jubjub    | `168700` | `168696`          | 251 bits                    |
+
+bn128 (BN254) is not considered safe anymore: use `bls12381` for new circuits. circom compiles for
+bn128 when no prime is given and a library cannot warn at compile time.
+
+`curves.circom` has all the parameters (`CURVE_ID()`, `BABYJUB_A()`, `BABYJUB_D()`,
+`BABYJUB_MONT_A()`, `BABYJUB_MONT_B()`, `BABYJUB_SUBORDER()`, `BABYJUB_BASE8()`,
+`PEDERSEN_BASES()`). They are the ones of [circomlibjs](https://github.com/iden3/circomlibjs)
+for `"bn128"` and `"bls12381"`. `CURVE_ID()` fails at compile time for any other prime.
+
+Each file says what it needs at the top; the summary is:
 
 - **Any prime field**: `aliascheck`, `binsub`, `binsum`, `bitify`, `binnum`, `comparators`,
   `gates`, `mux1`–`mux4`, `switcher`, `tags-managing`. These derive every size from the
   field through `maxbits()` and `nbits()`; verified by compiling them for `bn128`,
   `bls12381` and `goldilocks`, where `AliasCheck` takes 254, 255 and 64 inputs.
-- **BN254 only**: `babyjub`, `eddsapedersen`, `eddsapedersen_old`, `eddsaposeidon`,
+- **bn128 or bls12381**: `babyjub`, `eddsapedersen`, `eddsapedersen_old`, `eddsaposeidon`,
   `montgomery`, `pedersen`, `pedersen_old`, `pointbits`, and everything under
-  `escalarmul/`. They embed the Baby Jubjub curve or its subgroup order.
-- **Poseidon**: the round structure compiles for other primes, but the round constants were
-  generated for BN254 and the round numbers chosen for its security level; for another prime
-  the result is an unspecified function. The headers of `poseidon.circom` and
-  `poseidon_old.circom` say so. Treat Poseidon, and the `smt/` circuits built on it, as
-  BN254-only.
+  `escalarmul/`. They work on the embedded curve of the field, with the same template and tag
+  names for both. Where a width is the number of bits of a field element they use `maxbits()`:
+  a packed point is a `BinaryPoint(maxbits())`.
+- **Poseidon** (bn128 or bls12381): the round constants are generated for a prime and the round
+  numbers chosen for its security level, so each field has its own constants:
+  `poseidon_constants` and `poseidon_constants_old` for bn128, `poseidon_constants_bls12381` and
+  `poseidon_constants_old_bls12381` for bls12381. The round numbers are the same. The same holds
+  for the `smt/` circuits built on it. `tools/poseidon_generate_constants.js` writes the files of
+  bls12381 from the tables of circomlibjs and checks the ones of both fields against them.
 - `sha256/` works on binary signals and has no field dependence.
 
 ## Index
@@ -138,13 +156,16 @@ Each file says which at the top; the summary is:
 | ---------------- | ------------------------------------------------------------------------------------------- |
 | `tags-managing`  | `BinaryCheck()`, `BinaryCheckArray(n)`, `MaxbitCheck(n)`, `MaxbitCheckArray(n, m)`, `MaxValueCheck(ct)`, `MinValueCheck(ct)`, `MinMaxValueCheck(ct1, ct2)`, `MaxAbsValueTagCheck(n)` |
 
-### Baby Jubjub
+### Baby Jubjub and Jubjub
 
 [Baby Jubjub](https://github.com/barryWhiteHat/baby_jubjub) is the twisted Edwards
 curve `168700*x^2 + y^2 = 1 + 168696*x^2*y^2` over the BN254 scalar field.
+Jubjub is the twisted Edwards curve `-x^2 + y^2 = 1 - (10240/10241)*x^2*y^2` over the
+BLS12-381 scalar field. These templates work on the one of the field of the circuit.
 
 | File                          | Provides                                                                     |
 | ----------------------------- | ----------------------------------------------------------------------------- |
+| `curves`                      | the functions with the parameters of the curve: `CURVE_ID()`, `BABYJUB_A()`, `BABYJUB_D()`, `BABYJUB_MONT_A()`, `BABYJUB_MONT_B()`, `BABYJUB_SUBORDER()`, `BABYJUB_BASE8()`, `PEDERSEN_BASES()` |
 | `babyjub`                     | `BabyAdd()`, `BabyDbl()`, `BabyCheck()`, `BabyPbk()`                           |
 | `montgomery`                  | `Edwards2Montgomery()`, `Montgomery2Edwards()`, `MontgomeryAdd()`, `MontgomeryDouble()`, `MontgomeryBabyCheck()` |
 | `pointbits`                   | `Bits2Point_Strict()`, `Point2Bits_Strict()`, and the function `sqrt(n)`       |
@@ -160,8 +181,8 @@ identity. No tag expresses that, so the caller is responsible for it.
 
 | File                   | Provides                                                                            |
 | ---------------------- | ------------------------------------------------------------------------------------ |
-| `poseidon`             | `Poseidon(nInputs)`, `PoseidonEx(nInputs, nOuts)`, constants in `poseidon_constants`  |
-| `poseidon_old`         | `Poseidon(nInputs)`, the unoptimized formulation, constants in `poseidon_constants_old` |
+| `poseidon`             | `Poseidon(nInputs)`, `PoseidonEx(nInputs, nOuts)`, constants in `poseidon_constants` and `poseidon_constants_bls12381` |
+| `poseidon_old`         | `Poseidon(nInputs)`, the unoptimized formulation, constants in `poseidon_constants_old` and `poseidon_constants_old_bls12381` |
 | `pedersen`             | `Pedersen(n)`, built from `Segment(nWindows)` and `Window4()`                          |
 | `pedersen_old`         | `Pedersen(n)`, the previous formulation                                                |
 | `sha256/sha256`        | `Sha256(nBits)`, with `Sha256compression()` and the round templates beside it          |
@@ -182,7 +203,7 @@ component rather than a template to include.
 
 | File                 | Provides                                                                    |
 | -------------------- | ---------------------------------------------------------------------------- |
-| `eddsapedersen`      | `EdDSAPedersenVerifier(n)` — EdDSA over Baby Jubjub with the Pedersen hash    |
+| `eddsapedersen`      | `EdDSAPedersenVerifier(n)` — EdDSA over Baby Jubjub or Jubjub with the Pedersen hash |
 | `eddsapedersen_old`  | `EdDSAPedersenVerifier(n)`, the previous formulation                          |
 | `eddsaposeidon`      | `EdDSAPoseidonVerifier()` — the same protocol with the Poseidon hash          |
 

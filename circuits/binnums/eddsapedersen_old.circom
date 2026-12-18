@@ -33,9 +33,9 @@ include "../buses.circom";
 
 template EdDSAPedersenVerifier_bin(n) {
     BinaryNumber(n) input msg;
-    input BinaryPoint(254) A;
-    input BinaryPoint(254) R8;
-    input BinaryPoint(254) S;
+    input BinaryPoint(maxbits()) A;
+    input BinaryPoint(maxbits()) R8;
+    input BinaryPoint(maxbits()) S;
 
     component t = EdDSAPedersenVerifier(n);
     t.msg <== msg.bits;

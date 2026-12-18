@@ -18,18 +18,26 @@
 */
 pragma circom 2.1.5;
 
-// The templates and functions of this file only work for prime field bn128 (21888242871839275222246405745257275088548364400416034343698204186575808495617)
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
 
 include "bitify.circom";
 include "aliascheck.circom";
 include "comparators.circom";
 include "babyjub.circom";
 include "buses.circom";
+include "curves.circom";
 
 /*
 
-*** sqrt(n): function that returns the square of the value n. 
-    That is, it returns a value r s.t. r * r = n mod p
+*** sqrt(n): function that returns the square root of the value n. 
+    That is, it returns a value r s.t. r * r = n mod p, or 0 if n is not a square.
+    Of the two roots it returns the one that is not above (p-1)/2.
+
+    It is the Tonelli-Shanks algorithm. Its parameters are computed from the field, so the
+    function works for any odd prime p:
+        p - 1 = Q * 2^m with Q odd
+        c = z^Q, with z the smallest value that is not a square
     
  */
 
@@ -44,10 +52,23 @@ function sqrt(n) {
 //        if (res!=1) assert(false, "SQRT does not exists");
     if (res!=1) return 0;
 
-    var m = 28;
-    var c = 19103219067921713944291392827692070036145651957329286315305642004821462161904;
-    var t = n ** 81540058820840996586704275553141814055101440848469862132140264610111;
-    var r = n ** ((81540058820840996586704275553141814055101440848469862132140264610111+1)>>1);
+    // p - 1 = Q * 2^m, with Q odd
+    var m = 0;
+    var Q = -1;
+    while ((Q & 1) == 0) {
+        Q = Q >> 1;
+        m++;
+    }
+
+    // z is not a square, so c = z^Q has order 2^m
+    var z = 2;
+    while (z ** ((-1) >> 1) == 1) {
+        z++;
+    }
+    var c = z ** Q;
+
+    var t = n ** Q;
+    var r = n ** ((Q+1)>>1);
     var sq;
     var i;
     var b;
@@ -81,24 +102,29 @@ function sqrt(n) {
 /*
 
 *** Bits2Point_Strict(): template that receives the encoding of a point of a curve and returns its Edwards representation
-        - Inputs: in -> BinaryPoint(254) bus encoding the point in 255 bits
+        - Inputs: in -> BinaryPoint(maxbits()) bus encoding the point in maxbits() + 1 bits
                         requires tag binary on both fields
         - Outputs: pout -> curve point using Edwards representation
                            satisfies tag babyedwards
                                
     Encoding:
-       in.binY[0..253] -> binary representation of pout.y
-       in.signX -> if pout.x is positive then 0, else 1
+       in.binY[0..maxbits()-1] -> binary representation of pout.y
+       in.signX -> if pout.x is positive (not above (p-1)/2) then 0, else 1
 
-    The encoding of a point on the wire is usually 256 bits, of which bit 254 is always 0
-    and bit 255 carries the sign. A BinaryPoint has no bit 254, so code that converts such
-    an encoding into the bus must check that bit itself and reject a non-zero one. Two
-    encodings otherwise map to the same point. See test/circuits/eddsapedersen_test.circom.
+    maxbits() is the number of bits of the prime: 254 in bn128 and 255 in bls12381.
+
+    The encoding of a point on the wire is usually 256 bits: the bits of y, then zeros up to
+    bit 254, and the sign in bit 255. In bn128 this leaves bit 254 always 0. A BinaryPoint
+    has no such bit, so code that converts such an encoding into the bus must check that
+    bit itself and reject a non-zero one. Two encodings otherwise map to the same point.
+    In bls12381 y fills the bits 0..254 and there is no spare bit.
+    See test/circuits/eddsapedersen_test.circom.
 */
 
 
 template Bits2Point_Strict() {
-    BinaryPoint(254) input in;
+    var nb = maxbits();
+    BinaryPoint(nb) input in;
     output Point {babyedwards} pout;
 
     var i;
@@ -107,13 +133,13 @@ template Bits2Point_Strict() {
     component aliasCheckY = AliasCheck();
     aliasCheckY.in <== in.binY;
 
-    component b2nY = Bits2Num(254);
+    component b2nY = Bits2Num(nb);
     b2nY.in <== in.binY;
 
     pout.y <== b2nY.out;
 
-    var a = 168700;
-    var d = 168696;
+    var a = BABYJUB_A();
+    var d = BABYJUB_D();
 
     var y2 = pout.y * pout.y;
 
@@ -126,12 +152,12 @@ template Bits2Point_Strict() {
     component babyCheck = BabyCheck();
     babyCheck.pin <== pout;
 
-    component n2bX = Num2Bits(254);
+    component n2bX = Num2Bits(nb);
     n2bX.in <== pout.x;
     component aliasCheckX = AliasCheck();
     aliasCheckX.in <== n2bX.out;
 
-    component signCalc = CompConstant(maxbits(), 10944121435919637611123202872628637544274182200208017171849102093287904247808);
+    component signCalc = CompConstant(maxbits(), (-1) \ 2); // (p-1)/2
     signCalc.in <== n2bX.out;
 
     signCalc.out === in.signX;
@@ -143,25 +169,27 @@ template Bits2Point_Strict() {
 *** Point2Bits_Strict(): template that receives a point of the curve as an input and returns its encoding
         - Inputs: pin -> curve point using Edwards representation
                          requires tag babyedwards
-        - Outputs: out -> BinaryPoint(254) bus encoding the point in 255 bits
+        - Outputs: out -> BinaryPoint(maxbits()) bus encoding the point in maxbits() + 1 bits
                           both fields satisfy tag binary
                                
     Encoding:
-       out.binY[0..253] -> binary representation of pin.y
-       out.signX -> if pin.x is positive then 0, else 1
+       out.binY[0..maxbits()-1] -> binary representation of pin.y
+       out.signX -> if pin.x is positive (not above (p-1)/2) then 0, else 1
 
-    To widen this to the usual 256 bit encoding, bit 254 is 0 and bit 255 is out.signX.
+    To widen this to the usual 256 bit encoding, the bits from maxbits() to 254 are 0
+    (only bit 254 in bn128, none in bls12381) and bit 255 is out.signX.
 */
 
 template Point2Bits_Strict() {
     input Point {babyedwards} pin;
-    BinaryPoint(254) output out;
+    var nb = maxbits();
+    BinaryPoint(nb) output out;
 
     var i;
 
-    component n2bX = Num2Bits(254);
+    component n2bX = Num2Bits(nb);
     n2bX.in <== pin.x;
-    component n2bY = Num2Bits(254);
+    component n2bY = Num2Bits(nb);
     n2bY.in <== pin.y;
 
     component aliasCheckX = AliasCheck();
@@ -169,7 +197,7 @@ template Point2Bits_Strict() {
     aliasCheckX.in <== n2bX.out;
     aliasCheckY.in <== n2bY.out;
 
-    component signCalc = CompConstant(maxbits(), 10944121435919637611123202872628637544274182200208017171849102093287904247808);
+    component signCalc = CompConstant(maxbits(), (-1) \ 2); // (p-1)/2
     signCalc.in <== n2bX.out;
 
     out.binY <== n2bY.out;

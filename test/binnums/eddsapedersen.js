@@ -1,7 +1,7 @@
 const chai = require("chai");
 const path = require("path");
 
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("../helpers/curves");
 
 const buildEddsa = require("circomlibjs").buildEddsa;
 const buildBabyjub = require("circomlibjs").buildBabyjub;
@@ -29,7 +29,7 @@ function buffer2bits(buff) {
 }
 
 
-describe("EdDSA Pedersen test (binnums)", function () {
+forEachCurve("EdDSA Pedersen test (binnums)", function (curve) {
     let circuit;
     let circuitOld;
     let eddsa;
@@ -39,13 +39,13 @@ describe("EdDSA Pedersen test (binnums)", function () {
     this.timeout(100000);
 
     before( async () => {
-        eddsa = await buildEddsa();
-        babyJub = await buildBabyjub();
+        eddsa = await buildEddsa(curve.name);
+        babyJub = await buildBabyjub(curve.name);
         F = babyJub.F;
-        circuit = await wasm_tester(path.join(__dirname, "..", "circuits", "binnums", "eddsapedersen_test.circom"));
+        circuit = await curve.tester(path.join(__dirname, "..", "circuits", "binnums", "eddsapedersen_test.circom"));
         // eddsapedersen_old.circom is the previous formulation of the same
         // verifier, so it is driven with the same inputs as the current one.
-        circuitOld = await wasm_tester(path.join(__dirname, "..", "circuits", "binnums", "eddsapedersen_old_test.circom"));
+        circuitOld = await curve.tester(path.join(__dirname, "..", "circuits", "binnums", "eddsapedersen_old_test.circom"));
     });
 
     // Signs the 10 bytes from 0 to 9 and returns the circuit inputs for it.
@@ -106,6 +106,20 @@ describe("EdDSA Pedersen test (binnums)", function () {
         input.S[0] = input.S[0] === 1n ? 0n : 1n;
 
         await shouldNotSatisfy(circuit, input);
+    });
+
+    it("Detect a signature with S + l, with l the order of the subgroup", async () => {
+        const input = signedInput();
+
+        // S + l gives the same point S*B, so only the check S < l rejects it
+        let s = 0n;
+        for (let i = 0; i < 256; i++) s += input.S[i] << BigInt(i);
+        s += curve.subOrder;
+        assert(s < (1n << 253n));
+        for (let i = 0; i < 256; i++) input.S[i] = (s >> BigInt(i)) & 1n;
+
+        await shouldNotSatisfy(circuit, input);
+        await shouldNotSatisfy(circuitOld, input);
     });
 
     it("Old verifier should accept the same signature", async () => {

@@ -25,8 +25,8 @@ include "../babyjub.circom";
 include "../buses.circom";
 
 
-// The templates and functions of this file only work for finite field F_p = bn128,
-// with the prime number p = 21888242871839275222246405745257275088548364400416034343698204186575808495617.
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
 
 
 /*

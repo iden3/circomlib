@@ -4,10 +4,11 @@ include "../../../circuits/binnums/tags-managing.circom";
 
 
 template Main(){
-    input signal in[254];
+    var n = maxbits(); // bits of the prime: 254 in bn128, 255 in bls12381
+    input signal in[n];
     
     component ac = AliasCheck_bin();
-    ac.in <== BinaryCheckArray_bin(254)(in);
+    ac.in <== BinaryCheckArray_bin(n)(in);
 
 
 }

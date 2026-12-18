@@ -21,9 +21,10 @@
  
 include "buses.circom";
 include "comparators.circom";
+include "curves.circom";
  
-// The templates and functions of this file only work for finite field F_p = bn128,
-// with the prime number p = 21888242871839275222246405745257275088548364400416034343698204186575808495617. 
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
 
 /*
     Source: https://en.wikipedia.org/wiki/Montgomery_curve
@@ -59,6 +60,21 @@ include "comparators.circom";
         cofactor     h = 8
         subgroup     l = 2736030358979909402780800718157159386076813972158567259200215660948447373041
                          (251-bit prime)
+
+    Jubjub (when the circuit is compiled for bls12381):
+
+        The twisted Edwards curve has a = -1 and d = -(10240/10241), and the same two maps relate it to
+        the Montgomery curve B*v^2 = u^3 + A*u^2 + u with
+
+            A = 2*(a + d)/(a - d) = 40962        B = 4/(a - d) = -40964
+
+        B is not 1 as in Baby Jubjub, so the templates of this file use the formulas with B.
+        The group has order 8 * l with l = 6554484396890773809930967563523245729705921265872317281365359162392183254199
+        (252-bit prime).
+
+    In both curves a is a square and d is not. This is what makes the maps well defined on the
+    points of order l: u = -1 would need B*v^2 = A - 2 = B*d, and v = 0 would need u = 0 (the point
+    of order 2) or u^2 + A*u + 1 = 0, whose discriminant A^2 - 4 = B^2*a*d is not a square.
 */
 
 /*
@@ -69,8 +85,10 @@ include "comparators.circom";
 
     Edwards points are (x, y) and Montgomery points are (u, v).
 
-    spec tag babyedwards: 168700*(p.x)^2 + (p.y)^2 = 1 + 168696*(p.x)^2*(p.y)^2
-    spec tag babymontgomery: (p.y)^2 = (p.x)^3 + 168698*(p.x)^2 + p.x
+    spec tag babyedwards: a*(p.x)^2 + (p.y)^2 = 1 + d*(p.x)^2*(p.y)^2
+    spec tag babymontgomery: B*(p.y)^2 = (p.x)^3 + A*(p.x)^2 + p.x
+
+    with the a, d, A and B of the curve (168700, 168696, 168698 and 1 in Baby Jubjub).
 */
 
 /*
@@ -160,7 +178,7 @@ template Montgomery2Edwards() {
     input Point {base, min_scalar, max_scalar, babymontgomery} pin;
     output Point {insubgroupl, babyedwards} pout;
 
-    var l = 2736030358979909402780800718157159386076813972158567259200215660948447373041;
+    var l = BABYJUB_SUBORDER();
     assert(pin.max_scalar < l); 
     
     pout.x <-- pin.x / pin.y;
@@ -238,8 +256,8 @@ template MontgomeryAdd() {
     assert(pin1.max_scalar < pin2.min_scalar || pin2.max_scalar < pin1.min_scalar);
     // This ensures they are different points
     
-    var A = 168698;
-    var B = 1;
+    var A = BABYJUB_MONT_A();
+    var B = BABYJUB_MONT_B();
 
     signal lamda;
 
@@ -252,7 +270,7 @@ template MontgomeryAdd() {
     pout.min_scalar = pin1.min_scalar + pin2.min_scalar;
     pout.max_scalar = pin1.max_scalar + pin2.max_scalar;
     
-    var l = 2736030358979909402780800718157159386076813972158567259200215660948447373041;
+    var l = BABYJUB_SUBORDER();
     assert(pout.max_scalar < l);
 
 }
@@ -290,11 +308,11 @@ template MontgomeryDouble() {
     input Point {base, min_scalar, max_scalar, babymontgomery} pin;
     output Point {base, min_scalar, max_scalar, babymontgomery} pout;
 
-    assert(pin.max_scalar <= 2**249);
+    assert(pin.max_scalar <= 2**249); // 2 * 2**249 < l in both curves
     //assert(pin.x != 0 || pin.y != 1);
     
-    var A = 168698;
-    var B = 1;
+    var A = BABYJUB_MONT_A();
+    var B = BABYJUB_MONT_B();
 
     signal lamda;
     signal x1_2;
@@ -322,8 +340,8 @@ template MontgomeryDouble() {
                            attached to point out it is on the Baby-Jubjub Montgomery curve
 
     The set of solutions of MontgomeryBabyCheck()(p) are the points of the Baby-Jubjub
-    curve in Montgomery form. They must fulfil the equation y^2 = x^3 + A*x^2 + x,
-    A = 168698.
+    curve in Montgomery form. They must fulfil the equation B*y^2 = x^3 + A*x^2 + x,
+    with the A and B of the curve (A = 168698 and B = 1 in Baby Jubjub).
 
     This is the Montgomery counterpart of BabyCheck() in babyjub.circom, which does the
     same for the twisted Edwards form and grants the babyedwards tag instead.
@@ -333,12 +351,13 @@ template MontgomeryBabyCheck(){
     input Point pin;
     output Point {babymontgomery} pout;
     
-    var A = 168698;
+    var A = BABYJUB_MONT_A();
+    var B = BABYJUB_MONT_B();
     
     signal x_2 <== pin.x * pin.x;
     signal y_2 <== pin.y * pin.y;
     
-    y_2 === x_2 * pin.x + A * x_2 + pin.x; 
+    B * y_2 === x_2 * pin.x + A * x_2 + pin.x; 
     
     pin ==> pout;
 

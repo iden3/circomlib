@@ -4,11 +4,8 @@ const path = require("path");
 const assert = chai.assert;
 
 const Scalar = require("ffjavascript").Scalar;
-const F1Field = require("ffjavascript").F1Field;
-const q = Scalar.fromString("21888242871839275222246405745257275088548364400416034343698204186575808495617");
-const F = new F1Field(q);
 
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("../helpers/curves");
 
 // The templates of tags-managing.circom reject bad inputs by making the
 // constraints unsatisfiable, so the witness calculator stops on an assert.
@@ -21,13 +18,15 @@ async function shouldNotSatisfy(cir, input) {
     }
 }
 
-describe("Tags managing test (binnums)", function () {
+forEachCurve("Tags managing test (binnums)", function (curve) {
+    const q = curve.p;
+    const F = curve.F;
     this.timeout(100000);
 
     describe("BinaryCheck and BinaryCheckArray_bin", function () {
         let cir;
         before( async() => {
-            cir = await wasm_tester(path.join(__dirname, "..", "circuits", "binnums", "tagsmanaging_binary_test.circom"));
+            cir = await curve.tester(path.join(__dirname, "..", "circuits", "binnums", "tagsmanaging_binary_test.circom"));
         });
 
         it("Should accept binary values and return them unchanged", async () => {

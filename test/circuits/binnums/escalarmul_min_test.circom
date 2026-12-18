@@ -10,7 +10,7 @@ template Main() {
     BinaryNumber(256) aux_in <== BinaryCheckArray_bin(256)(in);
     var i;
 
-    var base[2] = [5299619240641551281634865583518297030282874472190772894086521144482721001553, 16950150798460657717958625567821834550301663161624707787222815936182638968203];
+    var base[2] = BABYJUB_BASE8();
 
     component escalarMul = EscalarMul_bin(256, base);
     Point {babyedwards} paux;
