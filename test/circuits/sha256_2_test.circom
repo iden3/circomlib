@@ -1,4 +1,4 @@
-pragma circom 2.1.5;
+pragma circom 2.3.0;
 
 include "../../circuits/sha256/sha256_2.circom";
 

@@ -1,4 +1,4 @@
-pragma circom 2.1.5;
+pragma circom 2.3.0;
 
 include "../../../circuits/binnums/escalarmul/escalarmulfix.circom";
 include "../../../circuits/binnum.circom";

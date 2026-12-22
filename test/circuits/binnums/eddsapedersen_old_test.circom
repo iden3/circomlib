@@ -1,4 +1,4 @@
-pragma circom 2.1.5;
+pragma circom 2.3.0;
 
 include "../../../circuits/binnums/eddsapedersen_old.circom";
 include "../../../circuits/binnums/tags-managing.circom";

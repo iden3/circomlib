@@ -10,13 +10,12 @@ the sha256 example). 110 input ports now require a tag. Migration notes are at t
 Requirements
 ------------
 
-- circom 2.2.0 or later. The library uses buses, which circom introduced in 2.2.0
-  (release of October 7, 2024); tags and anonymous components date from 2.1.x. The
-  pragma lines in the sources say less than this: depending on the file they declare
-  2.0.0, 2.1.0, 2.1.5 or 2.1.9. A pragma is a lower bound the compiler checks against
-  its own version, so none of them stops an older compiler from failing on the bus
-  syntax with a parse error. An earlier version of this file gave 2.1.5 as the
-  requirement; that predates checking circom's release notes.
+- circom 2.3.0 or later. Every file declares "pragma circom 2.3.0" and a "pragma prime"
+  directive: "pragma prime generic" in the files that work for any prime, and the list
+  of primes in the others ("bn128, bls12381" for the curve and Poseidon files). circom
+  supports pragma prime from 2.3.0, and an older compiler rejects the files because of
+  the version in their pragma. The library also uses buses, which circom introduced in
+  2.2.0, and tags and anonymous components, from 2.1.x.
 
 
 Removed

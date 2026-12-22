@@ -33,7 +33,7 @@ out = a&b ^ (!a)&c =>
 out = a*(b-c) + c
 
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
 pragma prime generic;
 
 template Ch_t(n) {

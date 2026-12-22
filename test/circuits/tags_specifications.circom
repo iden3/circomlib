@@ -1,4 +1,4 @@
-pragma circom 2.1.0;
+pragma circom 2.3.0;
 spec_tags {binary} in{
 	0 <= in <= 1
 } 

@@ -3,9 +3,9 @@
 Circuit templates for standard operations and cryptographic primitives, written in
 [circom](https://github.com/iden3/circom).
 
-Requires **circom 2.2.0 or later**: buses were introduced in circom 2.2.0 (tags in
-2.1.x). The `pragma` lines in the files state lower versions; they are minimums the
-compiler checks against itself and do not enforce this requirement.
+Requires **circom 2.3.0 or later**. Every file declares `pragma circom 2.3.0` and a
+`pragma prime` directive (`generic`, or the primes the file works for), which circom
+supports from 2.3.0. The library also uses buses (circom 2.2.0) and tags (2.1.x).
 
 ## Where the specifications live
 
