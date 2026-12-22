@@ -88,7 +88,8 @@ template LessThan(n) {
 */
 
 template LessThan(n) {
-    assert(n <= 252);
+    // in[0] + 2^n - in[1] must fit in n+1 bits below the prime: 252 in bn128, 253 in bls12381
+    assert(n <= maxbits()-2);
     signal input in[2];
     signal output out;
 
