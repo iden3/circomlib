@@ -17,10 +17,14 @@ whose scalar field circom compiles for.
 
 | circom option        | Field (`maxbits()`)             | Embedded curve | `a`      | `d`               | Order of the prime subgroup |
 | -------------------- | ------------------------------- | -------------- | -------- | ----------------- | --------------------------- |
-| `-p bls12381`        | BLS12-381 scalar field (255)    | Jubjub         | `-1`     | `-(10240/10241)`  | 252 bits                    |
-| `-p bn128` (default) | BN254 scalar field (254)        | Baby Jubjub    | `168700` | `168696`          | 251 bits                    |
+| `-p bls12381` (default) | BLS12-381 scalar field (255) | Jubjub         | `-1`     | `-(10240/10241)`  | 252 bits                    |
+| `-p bn128`           | BN254 scalar field (254)        | Baby Jubjub    | `168700` | `168696`          | 251 bits                    |
 
 bn128 (BN254) is not considered safe anymore: use `bls12381` for new circuits.
+
+Requires circom 2.3.0 or later. Every file declares `pragma circom 2.3.0` and a `pragma prime`
+directive with the primes it works for: `bn128, bls12381` for the files of the curves and Poseidon,
+`bn128` for the ones of MiMC, and `generic` for the others.
 
 - `curves.circom` has all the parameters (`CURVE_ID()`, `BABYJUB_A()`, `BABYJUB_D()`,
   `BABYJUB_MONT_A()`, `BABYJUB_MONT_B()`, `BABYJUB_SUBORDER()`, `BABYJUB_BASE8()`,
@@ -36,8 +40,8 @@ bn128 (BN254) is not considered safe anymore: use `bls12381` for new circuits.
   216 bits in a field element, so it needs a prime of more than 216 bits). Where a width is
   the number of bits of a field element they use `maxbits()`: `AliasCheck`, `CompConstant`, `Sign`,
   `Num2Bits_strict` and `Bits2Num_strict` take 254 bits in bn128 and 255 in bls12381.
-- The constants of MiMC (`mimc`, `mimcsponge`, `smt/smthash_mimc`) were generated for bn128.
-  `eddsamimc` and `eddsamimcsponge` fail at compile time for any other prime.
+- The constants of MiMC (`mimc`, `mimcsponge`, `smt/smthash_mimc`) were generated for bn128, so
+  these files, and `eddsamimc` and `eddsamimcsponge`, only compile for bn128.
 
 ## Table of Contents
 

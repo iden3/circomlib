@@ -16,7 +16,8 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "babyjub_params.circom";
 include "montgomery.circom";

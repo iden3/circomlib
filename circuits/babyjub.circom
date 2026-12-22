@@ -16,7 +16,8 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "babyjub_params.circom";
 include "bitify.circom";
@@ -33,7 +34,7 @@ include "escalarmulfix.circom";
                https://eips.ethereum.org/EIPS/eip-2494
 
     Baby Jubjub is a twisted Edwards curve defined over the scalar field F_r of
-    BN254, the field circom works in by default. All curve arithmetic below is
+    BN254, the field of circom -p bn128. All curve arithmetic below is
     therefore native field arithmetic and needs no non-native emulation.
 
         r = 21888242871839275222246405745257275088548364400416034343698204186575808495617

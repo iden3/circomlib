@@ -1,4 +1,5 @@
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 // The templates of this file work for the prime fields of bn128 and of bls12381.
 // The round structure is field-agnostic, but the round constants are generated for a prime and the

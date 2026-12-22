@@ -49,7 +49,8 @@ To waranty binary outputs:
 /*
     This function calculates the number of extra bits in the output to do the full sum.
  */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime generic;
 
 function nbits(a) {
    var r = 0;

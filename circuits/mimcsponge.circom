@@ -1,4 +1,5 @@
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128;
 
 // implements MiMC-2n/n as hash using a sponge construction.
 // log_5(21888242871839275222246405745257275088548364400416034343698204186575808495617) ~= 110

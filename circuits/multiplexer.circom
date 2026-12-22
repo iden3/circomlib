@@ -60,7 +60,8 @@ function log2(a) {
 }
 */
 
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime generic;
 
 include "comparators.circom";
 

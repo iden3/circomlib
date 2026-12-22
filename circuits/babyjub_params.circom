@@ -1,4 +1,5 @@
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "curves.circom";
 
@@ -7,8 +8,8 @@ include "curves.circom";
 
         a*x^2 + y^2 = 1 + d*x^2*y^2
 
-    The curve is selected by the prime that circom compiles for: Baby Jubjub for bn128 (the
-    default) and Jubjub for bls12381. These functions return the values of curves.circom.
+    The curve is selected by the prime that circom compiles for: Baby Jubjub for bn128 and
+    Jubjub for bls12381 (the default). These functions return the values of curves.circom.
 */
 function babyjub_a() { return BABYJUB_A(); }
 function babyjub_d() { return BABYJUB_D(); }

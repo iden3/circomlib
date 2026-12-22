@@ -16,7 +16,8 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 /*
     Curves
@@ -26,8 +27,8 @@ pragma circom 2.0.0;
     for a field, take them from the functions of this file. The curve is not a parameter: it is
     selected by the prime that circom compiles for.
 
-        circom -p bn128     (the default)   Baby Jubjub
-        circom -p bls12381                  Jubjub
+        circom -p bls12381  (the default)   Jubjub
+        circom -p bn128                     Baby Jubjub
 
     Any other prime fails at compile time in CURVE_ID(). The templates that do not depend on the
     curve (bitify, comparators, gates, mux, sha256, ...) do not use this file and work for any prime.

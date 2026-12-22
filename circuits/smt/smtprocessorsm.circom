@@ -90,7 +90,8 @@ fnc[0]  fnc[1]
                                                           xor=0
 
 ***************************************************************************************************/
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime generic;
 
 template SMTProcessorSM() {
   signal input xor;

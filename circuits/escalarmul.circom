@@ -60,7 +60,8 @@
 
 
  */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "mux4.circom";
 include "escalarmulw4table.circom";

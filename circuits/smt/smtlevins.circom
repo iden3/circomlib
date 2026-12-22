@@ -72,7 +72,8 @@ a parent with a sibling != 0.
                   └───────────┘
 
  */
- pragma circom 2.0.0;
+ pragma circom 2.3.0;
+ pragma prime generic;
 
 template SMTLevIns(nLevels) {
     signal input enabled;

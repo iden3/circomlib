@@ -11,7 +11,9 @@
 // This file is written by tools/poseidon_generate_constants.js from the constant tables of
 // circomlibjs, which computes them with a JavaScript port of that script. Do not edit it by hand.
 
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+// poseidon.circom includes the constants of both curves and uses the ones of the prime it compiles for
+pragma prime bn128, bls12381;
 
 function POSEIDON_C_BLS12381(t) {
     if (t==2) {
