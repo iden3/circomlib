@@ -1,4 +1,5 @@
 pragma circom 2.3.0;
+pragma prime generic;
 
 include "../../../circuits/binnums/sha256/constants.circom";
 

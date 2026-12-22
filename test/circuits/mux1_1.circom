@@ -1,4 +1,5 @@
 pragma circom 2.3.0;
+pragma prime generic;
 
 include "../../circuits/mux1.circom";
 include "../../circuits/bitify.circom";

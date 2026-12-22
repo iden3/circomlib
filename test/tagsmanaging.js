@@ -27,7 +27,7 @@ async function shouldNotSatisfy(cir, input) {
 async function shouldNotCompile(curve, body, expected) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "circomlib-tags-"));
     const file = path.join(dir, "invalid.circom");
-    fs.writeFileSync(file, "pragma circom 2.3.0;\n" +
+    fs.writeFileSync(file, "pragma circom 2.3.0;\n" + "pragma prime generic;\n" +
         "include \"" + tagsManaging + "\";\n" + body);
     try {
         await curve.tester(file);

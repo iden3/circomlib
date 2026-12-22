@@ -1,4 +1,5 @@
 pragma circom 2.3.0;
+pragma prime generic;
 spec_tags {binary} in{
 	0 <= in <= 1
 } 
