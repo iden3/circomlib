@@ -27,7 +27,7 @@ fnc:  0 -> VERIFY INCLUSION
 
  */
  pragma circom 2.1.9;
-pragma prime bn128;
+pragma prime bn128, bls12381;
 
 include "smtbuses.circom";
 include "../gates.circom";

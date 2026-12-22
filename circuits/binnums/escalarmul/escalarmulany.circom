@@ -18,7 +18,7 @@
 */
 
 pragma circom 2.1.5;
-pragma prime bn128;
+pragma prime bn128, bls12381;
 
 include "../../escalarmul/escalarmulany.circom";
 include "../../buses.circom";

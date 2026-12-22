@@ -110,6 +110,8 @@ function header(curve, what) {
         "// circomlibjs, which computes them with a JavaScript port of that script. Do not edit it by hand.",
         "",
         "pragma circom 2.0.0;",
+        "// poseidon.circom includes the constants of both curves and uses the ones of the prime it compiles for",
+        "pragma prime bn128, bls12381;",
         "",
         ""
     ].join("\n");

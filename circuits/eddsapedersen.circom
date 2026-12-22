@@ -18,7 +18,7 @@
 */
 
 pragma circom 2.1.5;
-pragma prime bn128;
+pragma prime bn128, bls12381;
 
 // The templates and functions of this file work for the prime fields of bn128 and of bls12381.
 // The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.

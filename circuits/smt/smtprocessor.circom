@@ -128,7 +128,7 @@ fnc[0]  fnc[1]
 
 ***************************************************************************************************/
 pragma circom 2.0.0;
-pragma prime bn128;
+pragma prime bn128, bls12381;
 
 include "smtbuses.circom";
 include "../gates.circom";
