@@ -38,7 +38,8 @@ upd          old1leaf                    new1leaf
 H' is the Hash function with the inputs shifted acordingly.
 
 *****/
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 include "smtbuses.circom";
 
 

@@ -16,7 +16,8 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.1.5;
+pragma circom 2.3.0;
+pragma prime generic;
 
 include "bitify.circom";
 include "binsum.circom";
@@ -66,9 +67,9 @@ template IsEqual() {
 
     component isz = IsZero();
 
-    in[1] - in[0] ==> isz.in;
+    isz.in <== in[1] - in[0];
 
-    isz.out ==> out;
+    out <== isz.out;
 }
 
 
@@ -89,7 +90,7 @@ template ForceEqualIfEnabled() {
 
     component isz = IsZero();
 
-    in[1] - in[0] ==> isz.in;
+    isz.in <== in[1] - in[0];
 
     (1 - isz.out)*enabled === 0;
 }
@@ -145,7 +146,7 @@ template LessEqThan(n){
     
     component nt = NOT();
     nt.in <== gt.out;
-    nt.out ==> out;
+    out <== nt.out;
 
 }
 
@@ -173,7 +174,7 @@ template GreaterThan(n) {
 
     lt.in[0] <== in[1];
     lt.in[1] <== in[0];
-    lt.out ==> out;
+    out <== lt.out;
 }
 
 
@@ -201,7 +202,7 @@ template GreaterEqThan(n) {
     
     component nt = NOT();
     nt.in <== gt.out;
-    nt.out ==> out;
+    out <== nt.out;
 }
 
 
@@ -211,8 +212,13 @@ template GreaterEqThan(n) {
                              requires tag binary
         - Outputs: sign -> 0 in case in <= prime \ 2, 1 otherwise
                            satisfies tag binary
-         
-          
+
+    The bits are compared as an integer and are not alias-checked: they must be the
+    canonical representation of the value, below the prime, as the output of
+    Num2Bits(maxbits()) or Num2Bits_strict() is. For x < 2^maxbits() - p, the bits of
+    x + p are binary as well and represent x in the field, but Sign reads the integer
+    x + p > p \ 2 and returns 1. Example: the bits of p + 1 give sign = 1, while the
+    bits of 1 give sign = 0.
 */
 
 template Sign() {

@@ -1,4 +1,5 @@
-pragma circom 2.1.5;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "../../../circuits/binnums/eddsapedersen.circom";
 include "../../../circuits/binnums/tags-managing.circom";
@@ -31,9 +32,9 @@ template A(n){
     }
     check_a.in[nb] <== A[255];
     for (var i = 0; i < nb; i++){
-        check_a.out[i] ==> A_aux.binY[i];
+        A_aux.binY[i] <== check_a.out[i];
     }
-    check_a.out[nb] ==> A_aux.signX;
+    A_aux.signX <== check_a.out[nb];
     
     component check_R8 = BinaryCheckArray(nb+1);
     for (var i = 0; i < nb; i++){
@@ -41,9 +42,9 @@ template A(n){
     }
     check_R8.in[nb] <== R8[255];
     for (var i = 0; i < nb; i++){
-        check_R8.out[i] ==> R8_aux.binY[i];
+        R8_aux.binY[i] <== check_R8.out[i];
     }
-    check_R8.out[nb] ==> R8_aux.signX;
+    R8_aux.signX <== check_R8.out[nb];
     
     component check_S = BinaryCheckArray(nb+1);
     for (var i = 0; i < nb; i++){
@@ -51,9 +52,9 @@ template A(n){
     }
     check_S.in[nb] <== S[255];
     for (var i = 0; i < nb; i++){
-        check_S.out[i] ==> S_aux.binY[i];
+        S_aux.binY[i] <== check_S.out[i];
     }
-    check_S.out[nb] ==> S_aux.signX;
+    S_aux.signX <== check_S.out[nb];
 
     
     EdDSAPedersenVerifier_bin(n)(msg_aux, A_aux, R8_aux, S_aux);

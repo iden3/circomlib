@@ -1,4 +1,5 @@
-pragma circom 2.1.5;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "../../circuits/binnum.circom";
 include "../../circuits/binnumsub.circom";
@@ -15,4 +16,4 @@ template A(n) {
     out <== BinNumSub(n)(bits);
 }
 
-component main = A(254);
+component main = A(253);

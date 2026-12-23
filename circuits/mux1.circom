@@ -17,7 +17,8 @@
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
 
-pragma circom 2.1.5;
+pragma circom 2.3.0;
+pragma prime generic;
 
 // The templates and functions in this file are general and work for any prime field
 
@@ -76,7 +77,7 @@ template Mux1() {
         mux.c[0][i] <== c[i];
     }
 
-    s ==> mux.s;
+    mux.s <== s;
 
-    mux.out[0] ==> out;
+    out <== mux.out[0];
 }

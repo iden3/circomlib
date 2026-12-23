@@ -1,4 +1,5 @@
-pragma circom 2.1.5;
+pragma circom 2.3.0;
+pragma prime generic;
 include "../../../circuits/binnums/aliascheck.circom";
 include "../../../circuits/binnums/tags-managing.circom";
 

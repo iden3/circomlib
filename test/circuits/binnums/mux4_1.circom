@@ -1,4 +1,5 @@
-pragma circom 2.1.5;
+pragma circom 2.3.0;
+pragma prime generic;
 
 include "../../../circuits/binnums/mux4.circom";
 include "../../../circuits/binnum.circom";
@@ -41,11 +42,11 @@ template Main() {
     component n2b = Num2Bin(4);
     component cst = Constants();
 
-    selector ==> n2b.in;
-    n2b.out ==> mux.s;
-    cst.out ==> mux.c;
+    n2b.in <== selector;
+    mux.s <== n2b.out;
+    mux.c <== cst.out;
 
-    mux.out ==> out;
+    out <== mux.out;
 }
 
 component main = Main();

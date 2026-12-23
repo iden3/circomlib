@@ -17,7 +17,8 @@
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
          
-pragma circom 2.1.5;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "../mux4.circom";
 include "escalarmulw4table.circom";
@@ -95,20 +96,20 @@ template EscalarMulWindow(base, k) {
     mux = MultiMux4(2);
     adder = BabyAdd();
 
-    sel ==> mux.s;
+    mux.s <== sel;
 
     for (i=0; i<16; i++) {
         mux.c[0][i] <== table[i][0];
         mux.c[1][i] <== table[i][1];
     }
 
-    pin ==> adder.pin1;
+    adder.pin1 <== pin;
     Point {babyedwards} aux;
     aux.x <== mux.out[0];
     aux.y <== mux.out[1];
-    aux ==> adder.pin2;
+    adder.pin2 <== aux;
     
-    adder.pout ==> pout;
+    pout <== adder.pout;
 }
 
 
@@ -177,8 +178,8 @@ template EscalarMul(n, base) {
     windows[0].pin <== pin;
 
     for(i=0; i<nBlocks-1; i++) {
-        windows[i].pout ==> windows[i+1].pin;
+        windows[i+1].pin <== windows[i].pout;
     }
 
-    windows[nBlocks-1].pout ==> pout;
+    pout <== windows[nBlocks-1].pout;
 }

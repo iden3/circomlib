@@ -1,4 +1,5 @@
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "../../../circuits/binnums/escalarmul/escalarmul.circom";
 include "../../../circuits/binnum.circom";
@@ -21,12 +22,12 @@ template Main() {
 
     var i;
 
-    in ==> n2b.in;
+    n2b.in <== in;
 
-    n2b.out ==> escalarMul.in;
+    escalarMul.in <== n2b.out;
 
 
-    escalarMul.pout ==> pout;
+    pout <== escalarMul.pout;
 }
 
 component main = Main();

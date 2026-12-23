@@ -16,7 +16,10 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime generic;
+
+// The templates and functions in this file are general and work for any prime field with p > 2^216 (checked by an assert in Sha256_2)
 
 include "sha256_2.circom";
 
