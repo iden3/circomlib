@@ -18,9 +18,11 @@
 */
 
 pragma circom 2.1.5;
+pragma prime bn128;
 
 // The templates and functions of this file only work for prime field bn128 (21888242871839275222246405745257275088548364400416034343698204186575808495617)
 
+include "babyjub_params.circom";
 include "comparators.circom";
 include "pointbits.circom";
 include "pedersen.circom";
@@ -128,10 +130,7 @@ template EdDSAPedersenVerifier(n) {
 
 // Calculate left side of equation left = S*B8
 
-    var BASE8[2] = [
-        5299619240641551281634865583518297030282874472190772894086521144482721001553,
-        16950150798460657717958625567821834550301663161624707787222815936182638968203
-    ];
+    var BASE8[2] = babyjub_base8();
     component mulFix = EscalarMulFix(256, BASE8);
     for (i=0; i<254; i++) {
         mulFix.e[i] <== S.binY[i];

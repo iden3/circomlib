@@ -24,6 +24,7 @@ See smtverifiersm.circom to see more details of the behavior of this machine
 
 */
  pragma circom 2.1.9;
+pragma prime generic;
 
 
 // Every field is a bit and exactly one of them is 1 at any level: the state is one hot.

@@ -17,14 +17,16 @@
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
 pragma circom 2.1.5;
+pragma prime bn128;
 
 // The templates and functions of this file only work for finite field F_p = bn128,
 // with the prime number p = 21888242871839275222246405745257275088548364400416034343698204186575808495617.
 
+include "../babyjub_params.circom";
 
 function pointAdd(x1,y1,x2,y2) {
-    var a = 168700;
-    var d = 168696;
+    var a = babyjub_a();
+    var d = babyjub_d();
 
     var res[2];
     res[0] = (x1*y2 + y1*x2) / (1 + d*x1*x2*y1*y2);
