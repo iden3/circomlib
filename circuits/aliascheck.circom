@@ -30,7 +30,7 @@ template AliasCheck() {
 
     component  compConstant = CompConstant(-1);
 
-    for (var i=0; i<nb; i++) in[i] ==> compConstant.in[i];
+    for (var i=0; i<nb; i++) compConstant.in[i] <== in[i];
 
     compConstant.out === 0;
 }

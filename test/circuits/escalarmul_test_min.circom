@@ -18,11 +18,11 @@ template Main() {
     escalarMul.inp[1] <== 1;
 
     for  (i=0; i<256; i++) {
-        in[i] ==> escalarMul.in[i];
+        escalarMul.in[i] <== in[i];
     }
 
-    escalarMul.out[0] ==> out[0];
-    escalarMul.out[1] ==> out[1];
+    out[0] <== escalarMul.out[0];
+    out[1] <== escalarMul.out[1];
 }
 
 component main = Main();

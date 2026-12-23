@@ -36,11 +36,9 @@
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
 
-// --> Assignation without constraint
 // <-- Assignation without constraint
 // === Constraint
 // <== Assignation with constraint
-// ==> Assignation with constraint
 // All variables are members of the field F[p]
 // https://github.com/zcash-hackworks/sapling-crypto
 // https://github.com/ebfull/bellman
@@ -100,7 +98,7 @@ template Decoder(w) {
         lc = lc + out[i];
     }
 
-    lc ==> success;
+    success <== lc;
 }
 
 // in case inp >= w does not accept any solution -> does not generate witness
@@ -137,13 +135,13 @@ template Multiplexer(wIn, nIn) {
         ep[k] = EscalarProduct(nIn);
     }
 
-    sel ==> dec.inp;
+    dec.inp <== sel;
     for (var j=0; j<wIn; j++) {
         for (var k=0; k<nIn; k++) {
-            inp[k][j] ==> ep[j].in1[k];
-            dec.out[k] ==> ep[j].in2[k];
+            ep[j].in1[k] <== inp[k][j];
+            ep[j].in2[k] <== dec.out[k];
         }
-        ep[j].out ==> out[j];
+        out[j] <== ep[j].out;
     }
 }
 

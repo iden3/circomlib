@@ -56,6 +56,6 @@ template Pedersen(n) {
         }
     }
 
-    escalarMuls[nexps-1].out[0] ==> out[0];
-    escalarMuls[nexps-1].out[1] ==> out[1];
+    out[0] <== escalarMuls[nexps-1].out[0];
+    out[1] <== escalarMuls[nexps-1].out[1];
 }

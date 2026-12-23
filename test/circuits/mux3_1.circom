@@ -28,15 +28,15 @@ template Main() {
     component n2b = Num2Bits(3);
     component cst = Constants();
 
-    selector ==> n2b.in;
+    n2b.in <== selector;
     for (i=0; i<3; i++) {
-        n2b.out[i] ==> mux.s[i];
+        mux.s[i] <== n2b.out[i];
     }
     for (i=0; i<8; i++) {
-        cst.out[i] ==> mux.c[i];
+        mux.c[i] <== cst.out[i];
     }
 
-    mux.out ==> out;
+    out <== mux.out;
 }
 
 component main = Main();

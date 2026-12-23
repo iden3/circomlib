@@ -68,11 +68,11 @@ template Num2Bits_strict() {
 
     component aliasCheck = AliasCheck();
     component n2b = Num2Bits(nb);
-    in ==> n2b.in;
+    n2b.in <== in;
 
     for (var i=0; i<nb; i++) {
-        n2b.out[i] ==> out[i];
-        n2b.out[i] ==> aliasCheck.in[i];
+        out[i] <== n2b.out[i];
+        aliasCheck.in[i] <== n2b.out[i];
     }
 }
 
@@ -87,7 +87,7 @@ template Bits2Num(n) {
         e2 = e2 + e2;
     }
 
-    lc1 ==> out;
+    out <== lc1;
 }
 
 // in has maxbits() bits: 254 in bn128, 255 in bls12381
@@ -100,11 +100,11 @@ template Bits2Num_strict() {
     component b2n = Bits2Num(nb);
 
     for (var i=0; i<nb; i++) {
-        in[i] ==> b2n.in[i];
-        in[i] ==> aliasCheck.in[i];
+        b2n.in[i] <== in[i];
+        aliasCheck.in[i] <== in[i];
     }
 
-    b2n.out ==> out;
+    out <== b2n.out;
 }
 
 template Num2BitsNeg(n) {
@@ -127,7 +127,7 @@ template Num2BitsNeg(n) {
         lc1 += out[i] * 2**i;
     }
 
-    in ==> isZero.in;
+    isZero.in <== in;
 
 
 

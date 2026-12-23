@@ -59,7 +59,7 @@ template EdDSAVerifier(n) {
     component  compConstant = CompConstant(BABYJUB_SUBORDER() - 1);
 
     for (i=0; i<nb; i++) {
-        S[i] ==> compConstant.in[i];
+        compConstant.in[i] <== S[i];
     }
     compConstant.out === 0;
     for (i=nb; i<256; i++) {

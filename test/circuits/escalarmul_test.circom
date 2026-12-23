@@ -20,14 +20,14 @@ template Main() {
 
     var i;
 
-    in ==> n2b.in;
+    n2b.in <== in;
 
     for  (i=0; i<253; i++) {
-        n2b.out[i] ==> escalarMul.in[i];
+        escalarMul.in[i] <== n2b.out[i];
     }
 
-    escalarMul.out[0] ==> out[0];
-    escalarMul.out[1] ==> out[1];
+    out[0] <== escalarMul.out[0];
+    out[1] <== escalarMul.out[1];
 }
 
 component main = Main();

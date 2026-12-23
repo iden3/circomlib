@@ -17,16 +17,16 @@ template Main() {
 
     var i;
 
-    in[0] ==> n2b[0].in;
-    in[1] ==> n2b[1].in;
+    n2b[0].in <== in[0];
+    n2b[1].in <== in[1];
 
     for  (i=0; i<250; i++) {
-        n2b[0].out[i] ==> pedersen.in[i];
-        n2b[1].out[i] ==> pedersen.in[250+i];
+        pedersen.in[i] <== n2b[0].out[i];
+        pedersen.in[250+i] <== n2b[1].out[i];
     }
 
-    pedersen.out[0] ==> out[0];
-    pedersen.out[1] ==> out[1];
+    out[0] <== pedersen.out[0];
+    out[1] <== pedersen.out[1];
 }
 
 component main = Main();
