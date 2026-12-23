@@ -19,7 +19,7 @@ A description of the specific circuit templates for the `circuit` folder will be
 
 circom 2.3.0 or later. Every file declares `pragma circom 2.3.0` and a `pragma prime` directive:
 `pragma prime generic` in the files that work for any prime, and the list of primes in the others
-(`bn128, bls12381` for the curve and Poseidon files, `bn128` for the MiMC ones). circom supports
+(`bn128, bls12381` for the curve and Poseidon files). circom supports
 `pragma prime` from 2.3.0, and an older compiler rejects the files because of the version in their
 pragma. Compiling a file for a prime that its `pragma prime` does not declare is an error.
 
@@ -51,9 +51,6 @@ circom circuit.circom --r1cs --wasm -p bls12381
 - With any other prime the circuits of the curves and Poseidon fail to compile: their `pragma prime`
   does not declare it, and `CURVE_ID()` fails as well. The circuits that do
   not depend on a curve (bits, comparators, gates, multiplexers, SHA-256) work for any prime.
-- The constants of MiMC (`mimc`, `mimcsponge`, `smt/smthash_mimc`) were generated for bn128, so
-  these files, and `eddsamimc` and `eddsamimcsponge`, declare `pragma prime bn128` and only
-  compile for bn128.
 
 ## Tests
 

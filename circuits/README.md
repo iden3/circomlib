@@ -24,7 +24,7 @@ bn128 (BN254) is not considered safe anymore: use `bls12381` for new circuits.
 
 Requires circom 2.3.0 or later. Every file declares `pragma circom 2.3.0` and a `pragma prime`
 directive with the primes it works for: `bn128, bls12381` for the files of the curves and Poseidon,
-`bn128` for the ones of MiMC, and `generic` for the others.
+and `generic` for the others.
 
 - `curves.circom` has all the parameters (`CURVE_ID()`, `BABYJUB_A()`, `BABYJUB_D()`,
   `BABYJUB_MONT_A()`, `BABYJUB_MONT_B()`, `BABYJUB_SUBORDER()`, `BABYJUB_BASE8()`,
@@ -40,8 +40,6 @@ directive with the primes it works for: `bn128, bls12381` for the files of the c
   216 bits in a field element, so it needs a prime of more than 216 bits). Where a width is
   the number of bits of a field element they use `maxbits()`: `AliasCheck`, `CompConstant`, `Sign`,
   `Num2Bits_strict` and `Bits2Num_strict` take 254 bits in bn128 and 255 in bls12381.
-- The constants of MiMC (`mimc`, `mimcsponge`, `smt/smthash_mimc`) were generated for bn128, so
-  these files, and `eddsamimc` and `eddsamimcsponge`, only compile for bn128.
 
 ## Table of Contents
 
@@ -57,9 +55,6 @@ directive with the primes it works for: `bn128, bls12381` for the files of the c
   * BabyCheck - check that (`x`,`y`) is on the curve
 * binsub - binary subtraction
 * gates - logical gates
-* mimc - SNARK-friendly hash Minimal Multiplicative Complexity.
-  * https://eprint.iacr.org/2016/492.pdf
-  * zcash/zcash#2233
 * smt - Sparse Merkle Tree
   * https://ethresear.ch/t/optimizing-sparse-merkle-trees/3751
 * montgomery https://en.wikipedia.org/wiki/Montgomery_curve
@@ -318,28 +313,6 @@ Edwards Digital Signature Algorithm in Baby Jubjbub (link a eddsa)
     - BENCHMARKS
     - EXAMPLE
 
-### eddsamimc
-
-- `EdDSAMiMCVerifier()`
-
-    - DESCRIPTION
-    - SCHEMA
-    - INPUT
-    - OUTPUT
-    - BENCHMARKS
-    - EXAMPLE
-
-### eddsamimcsponge
-
-- `EdDSAMiMCSpongeVerifier()`
-
-    - DESCRIPTION
-    - SCHEMA
-    - INPUT
-    - OUTPUT
-    - BENCHMARKS
-    - EXAMPLE
-
 ### eddsaposeidon
 
 - `EdDSAPoseidonVerifier()`
@@ -515,48 +488,6 @@ Edwards Digital Signature Algorithm in Baby Jubjbub (link a eddsa)
     - EXAMPLE
 
 - `MultiAND`
-
-    - DESCRIPTION
-    - SCHEMA
-    - INPUT
-    - OUTPUT
-    - BENCHMARKS
-    - EXAMPLE
-
-### mimc
-
-Implementation of MiMC-7 hash in Fp being...  (link to description of the hash)
-
-- `MiMC7(nrounds)`
-
-    - DESCRIPTION
-    - SCHEMA
-    - INPUT
-    - OUTPUT
-    - BENCHMARKS
-    - EXAMPLE
-
-- `MultiMiMC7(nInputs, nRounds)`
-
-    - DESCRIPTION
-    - SCHEMA
-    - INPUT
-    - OUTPUT
-    - BENCHMARKS
-    - EXAMPLE
-
-### mimcsponge
-
-- `MiMCSponge(nInputs, nRounds, nOutputs)`
-
-    - DESCRIPTION
-    - SCHEMA
-    - INPUT
-    - OUTPUT
-    - BENCHMARKS
-    - EXAMPLE
-
-- `MiMCFeistel(nrounds)`
 
     - DESCRIPTION
     - SCHEMA
