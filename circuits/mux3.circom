@@ -116,8 +116,8 @@ template Mux3() {
     }
 
     for (i=0; i<3; i++) {
-      s[i] ==> mux.s[i];
+      mux.s[i] <== s[i];
     }
 
-    mux.out[0] ==> out;
+    out <== mux.out[0];
 }

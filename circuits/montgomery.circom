@@ -360,6 +360,6 @@ template MontgomeryBabyCheck(){
     
     B * y_2 === x_2 * pin.x + A * x_2 + pin.x; 
     
-    pin ==> pout;
+    pout <== pin;
 
 }

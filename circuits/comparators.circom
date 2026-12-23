@@ -67,9 +67,9 @@ template IsEqual() {
 
     component isz = IsZero();
 
-    in[1] - in[0] ==> isz.in;
+    isz.in <== in[1] - in[0];
 
-    isz.out ==> out;
+    out <== isz.out;
 }
 
 
@@ -90,7 +90,7 @@ template ForceEqualIfEnabled() {
 
     component isz = IsZero();
 
-    in[1] - in[0] ==> isz.in;
+    isz.in <== in[1] - in[0];
 
     (1 - isz.out)*enabled === 0;
 }
@@ -146,7 +146,7 @@ template LessEqThan(n){
     
     component nt = NOT();
     nt.in <== gt.out;
-    nt.out ==> out;
+    out <== nt.out;
 
 }
 
@@ -174,7 +174,7 @@ template GreaterThan(n) {
 
     lt.in[0] <== in[1];
     lt.in[1] <== in[0];
-    lt.out ==> out;
+    out <== lt.out;
 }
 
 
@@ -202,7 +202,7 @@ template GreaterEqThan(n) {
     
     component nt = NOT();
     nt.in <== gt.out;
-    nt.out ==> out;
+    out <== nt.out;
 }
 
 

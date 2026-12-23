@@ -67,7 +67,7 @@ template EdDSAPoseidonVerifier() {
     component  compConstant = CompConstant(nb, BABYJUB_SUBORDER() - 1);
 
     for (i=0; i<253; i++) {
-        snum2bits.out[i] ==> compConstant.in[i];
+        compConstant.in[i] <== snum2bits.out[i];
     }
     
     signal {binary} aux_0 <== 0;

@@ -18,10 +18,10 @@ template Main() {
     paux.x <== 0;
     paux.y <== 1;
 	
-    paux ==> escalarMul.pin; 
-    aux_in ==> escalarMul.in;
+    escalarMul.pin <== paux; 
+    escalarMul.in <== aux_in;
 
-    escalarMul.pout ==> pout;
+    pout <== escalarMul.pout;
 }
 
 component main = Main();

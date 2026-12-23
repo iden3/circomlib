@@ -97,8 +97,8 @@ template Mux2() {
     }
 
     for (i=0; i<2; i++) {
-      s[i] ==> mux.s[i];
+      mux.s[i] <== s[i];
     }
 
-    mux.out[0] ==> out;
+    out <== mux.out[0];
 }

@@ -77,7 +77,7 @@ template Mux1() {
         mux.c[0][i] <== c[i];
     }
 
-    s ==> mux.s;
+    mux.s <== s;
 
-    mux.out[0] ==> out;
+    out <== mux.out[0];
 }

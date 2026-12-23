@@ -14,10 +14,10 @@ template Main() {
     component n2b = Num2Bits(249);
     component escalarMul = EscalarMulFix(249, base);
 
-    e ==> n2b.in;
-    n2b.out ==> escalarMul.e;
+    n2b.in <== e;
+    escalarMul.e <== n2b.out;
 
-    escalarMul.pout ==> pout;
+    pout <== escalarMul.pout;
 }
 
 component main = Main();

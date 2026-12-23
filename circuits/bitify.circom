@@ -125,9 +125,9 @@ template Num2Bits_strict() {
 
     // Num2Bits(maxbits()) already alias-checks its output
     component n2b = Num2Bits(max_nbits);
-    in ==> n2b.in;
+    n2b.in <== in;
 
-    n2b.out ==> out;
+    out <== n2b.out;
 }
 
 /*
@@ -154,7 +154,7 @@ template Bits2Num(n) {
         e2 = e2 + e2;
     }
     out.maxbit = n;
-    lc1 ==> out;
+    out <== lc1;
 }
 
 
@@ -185,11 +185,11 @@ template Bits2Num_strict() {
     component aliasCheck = AliasCheck();
     component b2n = Bits2Num(max_nbits);
     
-    in ==> b2n.in;
-    in ==> aliasCheck.in;
+    b2n.in <== in;
+    aliasCheck.in <== in;
 
     out.maxbit = max_nbits;
-    b2n.out ==> out;
+    out <== b2n.out;
 }
 
 
@@ -223,7 +223,7 @@ template Num2BitsNeg(n) {
         lc1 += out[i] * 2**i;
     }
 
-    in ==> isZero.in;
+    isZero.in <== in;
 
 
 

@@ -18,10 +18,10 @@ template Main() {
 
     escalarMulAny.pin <== checked_p;
 
-    e ==> n2b.in;
-    n2b.out ==> escalarMulAny.e;
+    n2b.in <== e;
+    escalarMulAny.e <== n2b.out;
 
-    escalarMulAny.pout ==> pout;
+    pout <== escalarMulAny.pout;
 }
 
 component main = Main();

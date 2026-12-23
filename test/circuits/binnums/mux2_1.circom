@@ -23,11 +23,11 @@ template Main() {
     component n2b = Num2Bin(2);
     component cst = Constants();
 
-    selector ==> n2b.in;
-    n2b.out ==> mux.s;
-    cst.out ==> mux.c;
+    n2b.in <== selector;
+    mux.s <== n2b.out;
+    mux.c <== cst.out;
 
-    mux.out ==> out;
+    out <== mux.out;
 }
 
 component main = Main();

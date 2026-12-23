@@ -210,9 +210,9 @@ template SegmentMulFix(nWindows,Id) {
     aux.y <== cm2e.pout.y;
     cAdd.pin2 <== aux;
 
-    cAdd.pout ==> pout;
+    pout <== cAdd.pout;
 
-    windows[nWindows-1].pout8 ==> dbl;
+    dbl <== windows[nWindows-1].pout8;
 }
 
 
@@ -269,22 +269,22 @@ template EscalarMulFix(n, BASE) {
             m2e[s-1] = Montgomery2Edwards();
             adders[s-1] = BabyAdd();
 
-            segments[s-1].dbl ==> m2e[s-1].pin;
+            m2e[s-1].pin <== segments[s-1].dbl;
 
-            m2e[s-1].pout ==> segments[s].base;
+            segments[s].base <== m2e[s-1].pout;
 
             if (s==1) {
-                segments[s-1].pout ==> adders[s-1].pin1;
+                adders[s-1].pin1 <== segments[s-1].pout;
             } else {
-                adders[s-2].pout ==> adders[s-1].pin1;
+                adders[s-1].pin1 <== adders[s-2].pout;
             }
-            segments[s].pout ==> adders[s-1].pin2;
+            adders[s-1].pin2 <== segments[s].pout;
         }
     }
 
     if (nsegments == 1) {
-        segments[0].pout ==> pout;
+        pout <== segments[0].pout;
     } else {
-        adders[nsegments-2].pout ==> pout;
+        pout <== adders[nsegments-2].pout;
     }
 }

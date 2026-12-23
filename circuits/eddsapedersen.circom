@@ -76,7 +76,7 @@ template EdDSAPedersenVerifier(n) {
 
     component  compConstant = CompConstant(nb, BABYJUB_SUBORDER() - 1);
 
-    S.binY ==> compConstant.in;
+    compConstant.in <== S.binY;
     compConstant.out === 0;
     S.signX === 0;
 

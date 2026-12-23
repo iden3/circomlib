@@ -81,7 +81,7 @@ template Bin2Num(n) {
         e2 = e2 + e2;
     }
     out.maxbit = n;
-    lc1 ==> out;
+    out <== lc1;
 }
 
 
@@ -114,7 +114,7 @@ template Num2BinNeg(n) {
         out.bits[i] * (out.bits[i] -1 ) === 0;
         lc1 += out.bits[i] * 2**i;
     }
-    in ==> isZero.in;
+    isZero.in <== in;
     lc1 + isZero.out * 2**n === 2**n - in;
 
 

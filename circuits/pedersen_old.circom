@@ -68,5 +68,5 @@ template Pedersen(n) {
         }
     }
 
-    escalarMuls[nexps-1].pout ==> pout;
+    pout <== escalarMuls[nexps-1].pout;
 }

@@ -22,12 +22,12 @@ template Main() {
 
     var i;
 
-    in ==> n2b.in;
+    n2b.in <== in;
 
-    n2b.out ==> escalarMul.in;
+    escalarMul.in <== n2b.out;
 
 
-    escalarMul.pout ==> pout;
+    pout <== escalarMul.pout;
 }
 
 component main = Main();

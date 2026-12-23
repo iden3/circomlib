@@ -17,11 +17,11 @@ template Main() {
 
     var i;
 
-    e ==> n2b.in;
+    n2b.in <== e;
 
-    n2b.out ==> escalarMul.e;
+    escalarMul.e <== n2b.out;
 
-    escalarMul.pout ==> pout;
+    pout <== escalarMul.pout;
 }
 
 component main = Main();

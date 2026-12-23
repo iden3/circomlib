@@ -79,17 +79,17 @@ template BitElementMulAny() {
     component selector = MultiplexorMontgomery2();
 
 
-    sel ==> selector.sel;
+    selector.sel <== sel;
 
-    dblIn ==> doubler.pin;
-    doubler.pout ==> adder.pin1;
-    addIn ==> adder.pin2;
-    addIn ==> selector.pin0;
-    adder.pout ==> selector.pin1;
+    doubler.pin <== dblIn;
+    adder.pin1 <== doubler.pout;
+    adder.pin2 <== addIn;
+    selector.pin0 <== addIn;
+    selector.pin1 <== adder.pout;
 
 
-    doubler.pout ==> dblOut;
-    selector.pout ==> addOut;
+    dblOut <== doubler.pout;
+    addOut <== selector.pout;
 
 }
 
@@ -120,7 +120,7 @@ template SegmentMulAny(n, Id) {
 
     component e2m = Edwards2Montgomery(Id);
 
-    pin ==> e2m.pin;
+    e2m.pin <== pin;
 
     if (n == 1) {
         // pout = e[0] ? pin : O
@@ -131,39 +131,39 @@ template SegmentMulAny(n, Id) {
         var i;
 
         bits[0] = BitElementMulAny();
-        e2m.pout ==> bits[0].dblIn;
-        e2m.pout ==> bits[0].addIn;
-        e[1] ==> bits[0].sel;
+        bits[0].dblIn <== e2m.pout;
+        bits[0].addIn <== e2m.pout;
+        bits[0].sel <== e[1];
 
         for (i=1; i<n-1; i++) {
             bits[i] = BitElementMulAny();
 
-            bits[i-1].dblOut ==> bits[i].dblIn;
-            bits[i-1].addOut ==> bits[i].addIn;
-            e[i+1] ==> bits[i].sel;
+            bits[i].dblIn <== bits[i-1].dblOut;
+            bits[i].addIn <== bits[i-1].addOut;
+            bits[i].sel <== e[i+1];
         }
 
-        bits[n-2].dblOut ==> dbl;
+        dbl <== bits[n-2].dblOut;
 
         component m2e = Montgomery2Edwards();
 
-        bits[n-2].addOut ==> m2e.pin;
+        m2e.pin <== bits[n-2].addOut;
 
         component eadder = BabyAdd();
 
-        m2e.pout ==> eadder.pin1;
+        eadder.pin1 <== m2e.pout;
         Point {babyedwards} inv_pin;
         inv_pin.x <== -pin.x;
         inv_pin.y <== pin.y;
-        inv_pin ==> eadder.pin2;
+        eadder.pin2 <== inv_pin;
 
         component lastSel = MultiplexorEdwards2();
 
-        e[0] ==> lastSel.sel;
-        eadder.pout ==> lastSel.pin[0];
-        m2e.pout ==> lastSel.pin[1];
+        lastSel.sel <== e[0];
+        lastSel.pin[0] <== eadder.pout;
+        lastSel.pin[1] <== m2e.pout;
 
-        lastSel.pout ==> pout;
+        pout <== lastSel.pout;
     }
 }
 
@@ -203,7 +203,7 @@ template EscalarMulAny(n) {
         segments[s] = SegmentMulAny(nseg, s);
 
         for (i=0; i<nseg; i++) {
-            e[s*148+i] ==> segments[s].e[i];
+            segments[s].e[i] <== e[s*148+i];
         }
 
         if (s==0) {
@@ -213,23 +213,23 @@ template EscalarMulAny(n) {
             m2e[s-1] = Montgomery2Edwards();
             adders[s-1] = BabyAdd();
 
-            segments[s-1].dbl ==> doublers[s-1].pin;
-            doublers[s-1].pout ==> m2e[s-1].pin;
-            m2e[s-1].pout ==> segments[s].pin;
+            doublers[s-1].pin <== segments[s-1].dbl;
+            m2e[s-1].pin <== doublers[s-1].pout;
+            segments[s].pin <== m2e[s-1].pout;
 
             if (s==1) {
-                segments[s-1].pout ==> adders[s-1].pin1;
+                adders[s-1].pin1 <== segments[s-1].pout;
             } else {
-                adders[s-2].pout ==> adders[s-1].pin1;
+                adders[s-1].pin1 <== adders[s-2].pout;
             }
-            segments[s].pout ==> adders[s-1].pin2;
+            adders[s-1].pin2 <== segments[s].pout;
         }
     }
 
     if (nsegments == 1) {
-        segments[0].pout ==> pout;
+        pout <== segments[0].pout;
     } else {
-        adders[nsegments-2].pout ==> pout;
+        pout <== adders[nsegments-2].pout;
     }
 }
 
