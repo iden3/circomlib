@@ -16,16 +16,38 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime generic;
 
 include "comparators.circom";
 include "aliascheck.circom";
+
+/*
+*** maxbits(): function that returns the number of bits that we use to represent the prime generating the field
+        - Inputs: None
+        - Outputs: number of bits that we use to represent the field
+
+    Example: if we consider the prime p = 11, then maxbits() = 4.
+    It is 254 for bn128 and 255 for bls12381.
+*/
+
+function maxbits(){
+    var n = 1;
+    var r = 1;
+    while(2 * n > n){
+        n = n * 2;
+        r = r + 1;
+    }
+    return r + 1;
+}
 
 
 template Num2Bits(n) {
     signal input in;
     signal output out[n];
     var lc1=0;
+
+    assert(n <= maxbits());
 
     var e2=1;
     for (var i = 0; i<n; i++) {
@@ -38,17 +60,19 @@ template Num2Bits(n) {
     lc1 === in;
 }
 
+// out has maxbits() bits: 254 in bn128, 255 in bls12381
 template Num2Bits_strict() {
+    var nb = maxbits();
     signal input in;
-    signal output out[254];
+    signal output out[nb];
 
     component aliasCheck = AliasCheck();
-    component n2b = Num2Bits(254);
-    in ==> n2b.in;
+    component n2b = Num2Bits(nb);
+    n2b.in <== in;
 
-    for (var i=0; i<254; i++) {
-        n2b.out[i] ==> out[i];
-        n2b.out[i] ==> aliasCheck.in[i];
+    for (var i=0; i<nb; i++) {
+        out[i] <== n2b.out[i];
+        aliasCheck.in[i] <== n2b.out[i];
     }
 }
 
@@ -63,22 +87,24 @@ template Bits2Num(n) {
         e2 = e2 + e2;
     }
 
-    lc1 ==> out;
+    out <== lc1;
 }
 
+// in has maxbits() bits: 254 in bn128, 255 in bls12381
 template Bits2Num_strict() {
-    signal input in[254];
+    var nb = maxbits();
+    signal input in[nb];
     signal output out;
 
     component aliasCheck = AliasCheck();
-    component b2n = Bits2Num(254);
+    component b2n = Bits2Num(nb);
 
-    for (var i=0; i<254; i++) {
-        in[i] ==> b2n.in[i];
-        in[i] ==> aliasCheck.in[i];
+    for (var i=0; i<nb; i++) {
+        b2n.in[i] <== in[i];
+        aliasCheck.in[i] <== in[i];
     }
 
-    b2n.out ==> out;
+    out <== b2n.out;
 }
 
 template Num2BitsNeg(n) {
@@ -86,11 +112,14 @@ template Num2BitsNeg(n) {
     signal output out[n];
     var lc1=0;
 
+    assert(n <= maxbits());
+
     component isZero;
 
     isZero = IsZero();
 
-    var neg = n == 0 ? 0 : 2**n - in;
+    var neg0 = in == 0 ? 0 : 2**n - in; // Fix to meet specification
+    var neg = n == 0 ? 0 : neg0;
 
     for (var i = 0; i<n; i++) {
         out[i] <-- (neg >> i) & 1;
@@ -98,7 +127,7 @@ template Num2BitsNeg(n) {
         lc1 += out[i] * 2**i;
     }
 
-    in ==> isZero.in;
+    isZero.in <== in;
 
 
 

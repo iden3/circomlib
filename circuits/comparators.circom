@@ -16,7 +16,8 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime generic;
 
 include "bitify.circom";
 include "binsum.circom";
@@ -40,9 +41,9 @@ template IsEqual() {
 
     component isz = IsZero();
 
-    in[1] - in[0] ==> isz.in;
+    isz.in <== in[1] - in[0];
 
-    isz.out ==> out;
+    out <== isz.out;
 }
 
 template ForceEqualIfEnabled() {
@@ -51,7 +52,7 @@ template ForceEqualIfEnabled() {
 
     component isz = IsZero();
 
-    in[1] - in[0] ==> isz.in;
+    isz.in <== in[1] - in[0];
 
     (1 - isz.out)*enabled === 0;
 }
@@ -73,21 +74,22 @@ template LessThan(n) {
     num2Bits0 = Num2Bits(n);
     num2Bits1 = Num2BitsNeg(n);
 
-    in[0] ==> num2Bits0.in;
-    in[1] ==> num2Bits1.in;
+    num2Bits0.in <== in[0];
+    num2Bits1.in <== in[1];
 
     var i;
     for (i=0;i<n;i++) {
-        num2Bits0.out[i] ==> adder.in[0][i];
-        num2Bits1.out[i] ==> adder.in[1][i];
+        adder.in[0][i] <== num2Bits0.out[i];
+        adder.in[1][i] <== num2Bits1.out[i];
     }
 
-    adder.out[n-1] ==> out;
+    out <== adder.out[n-1];
 }
 */
 
 template LessThan(n) {
-    assert(n <= 252);
+    // in[0] + 2^n - in[1] must fit in n+1 bits below the prime: 252 in bn128, 253 in bls12381
+    assert(n <= maxbits()-2);
     signal input in[2];
     signal output out;
 
@@ -110,7 +112,7 @@ template LessEqThan(n) {
 
     lt.in[0] <== in[0];
     lt.in[1] <== in[1]+1;
-    lt.out ==> out;
+    out <== lt.out;
 }
 
 // N is the number of bits the input  have.
@@ -123,7 +125,7 @@ template GreaterThan(n) {
 
     lt.in[0] <== in[1];
     lt.in[1] <== in[0];
-    lt.out ==> out;
+    out <== lt.out;
 }
 
 // N is the number of bits the input  have.
@@ -136,6 +138,6 @@ template GreaterEqThan(n) {
 
     lt.in[0] <== in[1];
     lt.in[1] <== in[0]+1;
-    lt.out ==> out;
+    out <== lt.out;
 }
 

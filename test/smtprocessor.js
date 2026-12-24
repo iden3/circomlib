@@ -1,7 +1,6 @@
 const chai = require("chai");
 const path = require("path");
-const wasm_tester = require("circom_tester").wasm;
-const F1Field = require("ffjavascript").F1Field;
+const { forEachCurve } = require("./helpers/curves");
 const Scalar = require("ffjavascript").Scalar;
 
 const newMemEmptyTrie = require("circomlibjs").newMemEmptyTrie;
@@ -86,7 +85,7 @@ async function testUpdate(tree, _key, _newValue, circuit) {
 }
 
 
-describe("SMT Processor test", function () {
+forEachCurve("SMT Processor test", function (curve) {
     let circuit;
     let tree;
     let Fr;
@@ -94,10 +93,10 @@ describe("SMT Processor test", function () {
     this.timeout(1000000000);
 
     before( async () => {
-        circuit = await wasm_tester(path.join(__dirname, "circuits", "smtprocessor10_test.circom"));
+        circuit = await curve.tester(path.join(__dirname, "circuits", "smtprocessor10_test.circom"));
         await circuit.loadSymbols();
 
-        tree = await newMemEmptyTrie();
+        tree = await newMemEmptyTrie(curve.name);
         Fr = tree.F;
     });
 
@@ -123,12 +122,12 @@ describe("SMT Processor test", function () {
     it("Should test convination of adding and removing 3 elements", async () => {
         const keys = [Fr.e(8), Fr.e(9), Fr.e(32)];
         const values = [Fr.e(88), Fr.e(99), Fr.e(3232)];
-        const tree1 = await newMemEmptyTrie();
-        const tree2 = await newMemEmptyTrie();
-        const tree3 = await newMemEmptyTrie();
-        const tree4 = await newMemEmptyTrie();
-        const tree5 = await newMemEmptyTrie();
-        const tree6 = await newMemEmptyTrie();
+        const tree1 = await newMemEmptyTrie(curve.name);
+        const tree2 = await newMemEmptyTrie(curve.name);
+        const tree3 = await newMemEmptyTrie(curve.name);
+        const tree4 = await newMemEmptyTrie(curve.name);
+        const tree5 = await newMemEmptyTrie(curve.name);
+        const tree6 = await newMemEmptyTrie(curve.name);
 
         await testInsert(tree1,keys[0],values[0], circuit);
         await testInsert(tree1,keys[1],values[1], circuit);
@@ -201,8 +200,8 @@ describe("SMT Processor test", function () {
         assert(Fr.eq(root1, root2));
     });
     it("Should update an element", async () => {
-        const tree1 = await newMemEmptyTrie();
-        const tree2 = await newMemEmptyTrie();
+        const tree1 = await newMemEmptyTrie(curve.name);
+        const tree2 = await newMemEmptyTrie(curve.name);
 
         await testInsert(tree1,8,88, circuit);
         await testInsert(tree1,9,99, circuit);
@@ -215,5 +214,18 @@ describe("SMT Processor test", function () {
         await testUpdate(tree1, 8, 888, circuit);
         await testUpdate(tree1, 9, 999, circuit);
         await testUpdate(tree1, 32, 323232, circuit);
+    });
+    it("Should process keys that use all the bits of the field", async () => {
+        // p - 1 and p - 2 have maxbits() bits: 254 in bn128 and 255 in bls12381
+        const tree1 = await newMemEmptyTrie(curve.name);
+
+        await testInsert(tree1, curve.p - 1n, 11, circuit);
+        await testInsert(tree1, curve.p - 2n, 22, circuit);
+        await testInsert(tree1, 5, 55, circuit);
+
+        await testUpdate(tree1, curve.p - 1n, 111, circuit);
+
+        await testDelete(tree1, curve.p - 2n, circuit);
+        await testDelete(tree1, curve.p - 1n, circuit);
     });
 });

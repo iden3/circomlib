@@ -1,4 +1,5 @@
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "../../circuits/pedersen.circom";
 include "../../circuits/bitify.circom";
@@ -15,7 +16,7 @@ template Main() {
 
     var i;
 
-    in ==> n2b.in;
+    n2b.in <== in;
 
     for  (i=0; i<253; i++) {
         pedersen.in[i] <== n2b.out[i];
@@ -25,8 +26,8 @@ template Main() {
         pedersen.in[i] <== 0;
     }
 
-    pedersen.out[0] ==> out[0];
-    pedersen.out[1] ==> out[1];
+    out[0] <== pedersen.out[0];
+    out[1] <== pedersen.out[1];
 }
 
 component main = Main();

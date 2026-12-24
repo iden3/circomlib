@@ -26,7 +26,8 @@ fnc:  0 -> VERIFY INCLUSION
       1 -> VERIFY NOT INCLUSION
 
  */
- pragma circom 2.0.0;
+ pragma circom 2.3.0;
+ pragma prime bn128, bls12381;
 
 
 include "../gates.circom";
@@ -59,10 +60,7 @@ template SMTVerifier(nLevels) {
     hash1New.key <== key;
     hash1New.value <== value;
 
-    component n2bOld = Num2Bits_strict();
     component n2bNew = Num2Bits_strict();
-
-    n2bOld.in <== oldKey;
     n2bNew.in <== key;
 
     component smtLevIns = SMTLevIns(nLevels);

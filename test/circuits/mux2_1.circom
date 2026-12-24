@@ -1,4 +1,5 @@
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime generic;
 
 include "../../circuits/mux2.circom";
 include "../../circuits/bitify.circom";
@@ -23,15 +24,15 @@ template Main() {
     component n2b = Num2Bits(2);
     component cst = Constants();
 
-    selector ==> n2b.in;
+    n2b.in <== selector;
     for (i=0; i<2; i++) {
-        n2b.out[i] ==> mux.s[i];
+        mux.s[i] <== n2b.out[i];
     }
     for (i=0; i<4; i++) {
-        cst.out[i] ==> mux.c[i];
+        mux.c[i] <== cst.out[i];
     }
 
-    mux.out ==> out;
+    out <== mux.out;
 }
 
 component main = Main();

@@ -16,12 +16,16 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "babyjub_params.circom";
 include "montgomery.circom";
 include "babyjub.circom";
 include "comparators.circom";
+
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
 
 /*
     Variable-base scalar multiplication on Baby Jubjub: out = (sum_i e[i]*2^i) * p,
@@ -90,7 +94,8 @@ template BitElementMulAny() {
 
     Safety (p of prime order l, p != O): at step i the accumulator is k*p with
     1 <= k <= 2^i - 1 and the doubler holds 2^i * p. They are never equal, and
-    never opposite while k + 2^i < l, which holds for n <= 250.
+    never opposite while k + 2^i < l, which holds for n <= 250
+    (l > 2^250 in Baby Jubjub and l > 2^251 in Jubjub).
 */
 template SegmentMulAny(n) {
     signal input e[n];

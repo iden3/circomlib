@@ -16,7 +16,8 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "bitify.circom";
 include "aliascheck.circom";
@@ -24,7 +25,18 @@ include "compconstant.circom";
 include "babyjub.circom";
 include "babyjub_params.circom";
 
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
 
+/*
+    sqrt(n) returns a square root r of n (r * r = n mod p), or 0 if n is not a square.
+    Of the two roots it returns the one that is not above (p-1)/2.
+
+    It is the Tonelli-Shanks algorithm. Its parameters are computed from the field, so the
+    function works for any odd prime p:
+        p - 1 = Q * 2^m with Q odd
+        c = z^Q, with z the smallest value that is not a square
+*/
 function sqrt(n) {
 
     if (n == 0) {
@@ -36,10 +48,23 @@ function sqrt(n) {
 //        if (res!=1) assert(false, "SQRT does not exists");
     if (res!=1) return 0;
 
-    var m = 28;
-    var c = 19103219067921713944291392827692070036145651957329286315305642004821462161904;
-    var t = n ** 81540058820840996586704275553141814055101440848469862132140264610111;
-    var r = n ** ((81540058820840996586704275553141814055101440848469862132140264610111+1)>>1);
+    // p - 1 = Q * 2^m, with Q odd
+    var m = 0;
+    var Q = -1;
+    while ((Q & 1) == 0) {
+        Q = Q >> 1;
+        m++;
+    }
+
+    // z is not a square, so c = z^Q has order 2^m
+    var z = 2;
+    while (z ** ((-1) >> 1) == 1) {
+        z++;
+    }
+    var c = z ** Q;
+
+    var t = n ** Q;
+    var r = n ** ((Q+1)>>1);
     var sq;
     var i;
     var b;
@@ -76,21 +101,31 @@ template Bits2Point() {
     signal output out[2];
 }
 
+/*
+    Encoding of a point in 256 bits:
+        in[0..maxbits()-1]   the bits of y
+        in[maxbits()..254]   0 (in[254] in bn128, none in bls12381)
+        in[255]              the sign of x: 0 if x is not above (p-1)/2, 1 otherwise
+    maxbits() is the number of bits of the prime: 254 in bn128 and 255 in bls12381.
+*/
 template Bits2Point_Strict() {
     signal input in[256];
     signal output out[2];
 
+    var nb = maxbits();
     var i;
 
     // Check aliasing
     component aliasCheckY = AliasCheck();
-    for (i=0; i<254; i++) {
+    for (i=0; i<nb; i++) {
         aliasCheckY.in[i] <== in[i];
     }
-    in[254] === 0;
+    for (i=nb; i<255; i++) {
+        in[i] === 0;
+    }
 
-    component b2nY = Bits2Num(254);
-    for (i=0; i<254; i++) {
+    component b2nY = Bits2Num(nb);
+    for (i=0; i<nb; i++) {
         b2nY.in[i] <== in[i];
     }
 
@@ -111,15 +146,15 @@ template Bits2Point_Strict() {
     babyCheck.x <== out[0];
     babyCheck.y <== out[1];
 
-    component n2bX = Num2Bits(254);
+    component n2bX = Num2Bits(nb);
     n2bX.in <== out[0];
     component aliasCheckX = AliasCheck();
-    for (i=0; i<254; i++) {
+    for (i=0; i<nb; i++) {
         aliasCheckX.in[i] <== n2bX.out[i];
     }
 
-    component signCalc = CompConstant(10944121435919637611123202872628637544274182200208017171849102093287904247808);
-    for (i=0; i<254; i++) {
+    component signCalc = CompConstant((-1) \ 2); // (p-1)/2
+    for (i=0; i<nb; i++) {
         signCalc.in[i] <== n2bX.out[i];
     }
 
@@ -134,32 +169,36 @@ template Point2Bits() {
 
 }
 
+// out is the encoding of Bits2Point_Strict
 template Point2Bits_Strict() {
     signal input in[2];
     signal output out[256];
 
+    var nb = maxbits();
     var i;
 
-    component n2bX = Num2Bits(254);
+    component n2bX = Num2Bits(nb);
     n2bX.in <== in[0];
-    component n2bY = Num2Bits(254);
+    component n2bY = Num2Bits(nb);
     n2bY.in <== in[1];
 
     component aliasCheckX = AliasCheck();
     component aliasCheckY = AliasCheck();
-    for (i=0; i<254; i++) {
+    for (i=0; i<nb; i++) {
         aliasCheckX.in[i] <== n2bX.out[i];
         aliasCheckY.in[i] <== n2bY.out[i];
     }
 
-    component signCalc = CompConstant(10944121435919637611123202872628637544274182200208017171849102093287904247808);
-    for (i=0; i<254; i++) {
+    component signCalc = CompConstant((-1) \ 2); // (p-1)/2
+    for (i=0; i<nb; i++) {
         signCalc.in[i] <== n2bX.out[i];
     }
 
-    for (i=0; i<254; i++) {
+    for (i=0; i<nb; i++) {
         out[i] <== n2bY.out[i];
     }
-    out[254] <== 0;
+    for (i=nb; i<255; i++) {
+        out[i] <== 0;
+    }
     out[255] <== signCalc.out;
 }

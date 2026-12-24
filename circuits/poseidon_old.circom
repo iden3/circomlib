@@ -1,6 +1,15 @@
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
-include "./poseidon_constants.circom";
+// The templates of this file work for the prime fields of bn128 and of bls12381.
+// The round structure is field-agnostic, but the round constants are generated for a prime and the
+// round numbers are chosen for its security level, so each field has its own constants:
+// poseidon_constants_old.circom for bn128 and poseidon_constants_old_bls12381.circom for bls12381.
+// The round numbers are the same in both. The compilation fails for any other prime (see curves.circom).
+
+include "./poseidon_constants_old.circom";
+include "./poseidon_constants_old_bls12381.circom";
+include "./curves.circom";
 
 template Sigma() {
     signal input in;
@@ -49,8 +58,16 @@ template Poseidon(nInputs) {
     var t = nInputs + 1;
     var nRoundsF = 8;
     var nRoundsP = N_ROUNDS_P[t - 2];
-    var C[t*(nRoundsF + nRoundsP)] = POSEIDON_C(t);
-    var M[t][t] = POSEIDON_M(t);
+    // The constants of the field of the circuit
+    var C[t*(nRoundsF + nRoundsP)];
+    var M[t][t];
+    if (CURVE_ID() == 1) {
+        C = POSEIDON_C(t);
+        M = POSEIDON_M(t);
+    } else {
+        C = POSEIDON_C_BLS12381(t);
+        M = POSEIDON_M_BLS12381(t);
+    }
 
     component ark[nRoundsF + nRoundsP];
     component sigmaF[nRoundsF][t];

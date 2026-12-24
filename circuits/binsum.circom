@@ -49,7 +49,10 @@ To waranty binary outputs:
 /*
     This function calculates the number of extra bits in the output to do the full sum.
  */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime generic;
+
+include "bitify.circom";
 
 function nbits(a) {
    var r = 0;
@@ -64,6 +67,8 @@ template BinSum(n, ops) {
     var nout = nbits((2**n -1)*ops);
     signal input in[ops][n];
     signal output out[nout];
+    assert(n + nbits(ops) <= maxbits());
+    assert(nout <= maxbits());
 
     var lin = 0;
     var lout = 0;

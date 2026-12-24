@@ -8,6 +8,39 @@
     - String
     - Field element (the field is specified in each case. We consider 2 possible fields: Fp and Fr, where p... and r... .)
 
+## Field
+
+The circuits that work on the embedded curve (`babyjub`, `montgomery`, `pointbits`, `escalarmul*`,
+`pedersen*`, `eddsa`, `eddsaposeidon`) and the Poseidon hash (`poseidon*`, `smt`) work for the
+scalar fields of bn128 and of bls12381. The curve is not a parameter of the templates: it is the one
+whose scalar field circom compiles for.
+
+| circom option        | Field (`maxbits()`)             | Embedded curve | `a`      | `d`               | Order of the prime subgroup |
+| -------------------- | ------------------------------- | -------------- | -------- | ----------------- | --------------------------- |
+| `-p bls12381` (default) | BLS12-381 scalar field (255) | Jubjub         | `-1`     | `-(10240/10241)`  | 252 bits                    |
+| `-p bn128`           | BN254 scalar field (254)        | Baby Jubjub    | `168700` | `168696`          | 251 bits                    |
+
+bn128 (BN254) is not considered safe anymore: use `bls12381` for new circuits.
+
+Requires circom 2.3.0 or later. Every file declares `pragma circom 2.3.0` and a `pragma prime`
+directive with the primes it works for: `bn128, bls12381` for the files of the curves and Poseidon,
+and `generic` for the others.
+
+- `curves.circom` has all the parameters (`CURVE_ID()`, `BABYJUB_A()`, `BABYJUB_D()`,
+  `BABYJUB_MONT_A()`, `BABYJUB_MONT_B()`, `BABYJUB_SUBORDER()`, `BABYJUB_BASE8()`,
+  `PEDERSEN_BASES()`). They are the ones of [circomlibjs](https://github.com/iden3/circomlibjs)
+  for `"bn128"` and `"bls12381"`. `CURVE_ID()` fails at compile time for any other prime.
+  The functions of `babyjub_params.circom` return these values.
+- Poseidon has its own constants for each field: `poseidon_constants` and `poseidon_constants_old`
+  for bn128, `poseidon_constants_bls12381` and `poseidon_constants_old_bls12381` for bls12381.
+  The round numbers are the same. `tools/poseidon_generate_constants.js` writes the files of
+  bls12381 from the tables of circomlibjs and checks the ones of both fields against them.
+- `aliascheck`, `bitify`, `comparators`, `compconstant`, `sign`, `gates`, `mux1`–`mux4`,
+  `multiplexer`, `switcher`, `binsum`, `binsub` and `sha256` work for any prime (`sha256_2` packs
+  216 bits in a field element, so it needs a prime of more than 216 bits). Where a width is
+  the number of bits of a field element they use `maxbits()`: `AliasCheck`, `CompConstant`, `Sign`,
+  `Num2Bits_strict` and `Bits2Num_strict` take 254 bits in bn128 and 255 in bls12381.
+
 ## Table of Contents
 
 [TOC]
@@ -15,16 +48,13 @@
 ## Jordi
 
 * compconstant - Returns 1 if `in` (expanded to binary array) > `ct`
-* aliascheck - check if `in` (expanded to binary array) oveflowed its 254 bits (<= -1)
-* babyjub - twisted Edwards curve 168700.x^2 + y^2 = 1 + 168696.x^2.y^2
+* aliascheck - check if `in` (expanded to binary array) oveflowed its maxbits() bits (<= -1)
+* babyjub - twisted Edwards curve 168700.x^2 + y^2 = 1 + 168696.x^2.y^2 (Baby Jubjub, bn128), or -x^2 + y^2 = 1 - (10240/10241).x^2.y^2 (Jubjub, bls12381)
   * BabyAdd - (`xout`,`yout`) = (`x1`,`y1`) + (`x2`,`y2`)
   * BabyDbl - (`xout`,`yout`) = 2*(`x`,`y`)
   * BabyCheck - check that (`x`,`y`) is on the curve
 * binsub - binary subtraction
 * gates - logical gates
-* mimc - SNARK-friendly hash Minimal Multiplicative Complexity.
-  * https://eprint.iacr.org/2016/492.pdf
-  * zcash/zcash#2233
 * smt - Sparse Merkle Tree
   * https://ethresear.ch/t/optimizing-sparse-merkle-trees/3751
 * montgomery https://en.wikipedia.org/wiki/Montgomery_curve
@@ -283,28 +313,6 @@ Edwards Digital Signature Algorithm in Baby Jubjbub (link a eddsa)
     - BENCHMARKS
     - EXAMPLE
 
-### eddsamimc
-
-- `EdDSAMiMCVerifier()`
-
-    - DESCRIPTION
-    - SCHEMA
-    - INPUT
-    - OUTPUT
-    - BENCHMARKS
-    - EXAMPLE
-
-### eddsamimcsponge
-
-- `EdDSAMiMCSpongeVerifier()`
-
-    - DESCRIPTION
-    - SCHEMA
-    - INPUT
-    - OUTPUT
-    - BENCHMARKS
-    - EXAMPLE
-
 ### eddsaposeidon
 
 - `EdDSAPoseidonVerifier()`
@@ -480,48 +488,6 @@ Edwards Digital Signature Algorithm in Baby Jubjbub (link a eddsa)
     - EXAMPLE
 
 - `MultiAND`
-
-    - DESCRIPTION
-    - SCHEMA
-    - INPUT
-    - OUTPUT
-    - BENCHMARKS
-    - EXAMPLE
-
-### mimc
-
-Implementation of MiMC-7 hash in Fp being...  (link to description of the hash)
-
-- `MiMC7(nrounds)`
-
-    - DESCRIPTION
-    - SCHEMA
-    - INPUT
-    - OUTPUT
-    - BENCHMARKS
-    - EXAMPLE
-
-- `MultiMiMC7(nInputs, nRounds)`
-
-    - DESCRIPTION
-    - SCHEMA
-    - INPUT
-    - OUTPUT
-    - BENCHMARKS
-    - EXAMPLE
-
-### mimcsponge
-
-- `MiMCSponge(nInputs, nRounds, nOutputs)`
-
-    - DESCRIPTION
-    - SCHEMA
-    - INPUT
-    - OUTPUT
-    - BENCHMARKS
-    - EXAMPLE
-
-- `MiMCFeistel(nrounds)`
 
     - DESCRIPTION
     - SCHEMA

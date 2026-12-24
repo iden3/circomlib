@@ -16,7 +16,8 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "babyjub_params.circom";
 include "compconstant.circom";
@@ -24,6 +25,17 @@ include "pointbits.circom";
 include "pedersen.circom";
 include "escalarmulany.circom";
 include "escalarmulfix.circom";
+include "curves.circom";
+
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
+
+/*
+    A, R8 and S are encoded in 256 bits, as in Bits2Point_Strict (pointbits.circom): the bits
+    of y, then zeros up to bit 254 (only bit 254 in bn128, none in bls12381), and the sign of x
+    in bit 255. S is a scalar below l, the order of the prime subgroup of the curve, so its
+    bits from maxbits() up are 0.
+*/
 
 template EdDSAVerifier(n) {
     signal input msg[n];
@@ -40,16 +52,19 @@ template EdDSAVerifier(n) {
 
     var i;
 
+    var nb = maxbits(); // bits of a field element: 254 in bn128, 255 in bls12381
+
 // Ensure S<Subgroup Order
 
-    component  compConstant = CompConstant(2736030358979909402780800718157159386076813972158567259200215660948447373040);
+    component  compConstant = CompConstant(BABYJUB_SUBORDER() - 1);
 
-    for (i=0; i<254; i++) {
-        S[i] ==> compConstant.in[i];
+    for (i=0; i<nb; i++) {
+        compConstant.in[i] <== S[i];
     }
     compConstant.out === 0;
-    S[254] === 0;
-    S[255] === 0;
+    for (i=nb; i<256; i++) {
+        S[i] === 0;
+    }
 
 // Convert A to Field elements (And verify A)
 

@@ -1,7 +1,7 @@
 const chai = require("chai");
 const path = require("path");
 const Scalar = require("ffjavascript").Scalar;
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("./helpers/curves");
 
 const newMemEmptyTrie = require("circomlibjs").newMemEmptyTrie;
 
@@ -61,7 +61,7 @@ async function testExclusion(tree, _key, circuit) {
 
 }
 
-describe("SMT Verifier test", function () {
+forEachCurve("SMT Verifier test", function (curve) {
     let Fr;
     let circuit;
     let tree;
@@ -69,9 +69,9 @@ describe("SMT Verifier test", function () {
     this.timeout(100000);
 
     before( async () => {
-        circuit = await wasm_tester(path.join(__dirname, "circuits", "smtverifier10_test.circom"));
+        circuit = await curve.tester(path.join(__dirname, "circuits", "smtverifier10_test.circom"));
 
-        tree = await newMemEmptyTrie();
+        tree = await newMemEmptyTrie(curve.name);
         Fr = tree.F;
         await tree.insert(7,77);
         await tree.insert(8,88);
@@ -124,13 +124,13 @@ describe("SMT Verifier test", function () {
         const e2fail_hi= Fr.e("17195092312975762537892237130737365903429674363577646686847513978084990105579");
         const e2fail_hv= Fr.e("19650379996168153643111744440707177573540245771926102415571667548153444658179");
 
-        const tree1 = await newMemEmptyTrie();
+        const tree1 = await newMemEmptyTrie(curve.name);
         await tree1.insert(e1_hi,e1_hv);
         await tree1.insert(e2ok_hi,e2ok_hv);
 
         await testInclusion(tree1, e2ok_hi, circuit);
 
-        const tree2 = await newMemEmptyTrie();
+        const tree2 = await newMemEmptyTrie(curve.name);
         await tree2.insert(e1_hi,e1_hv);
         await tree2.insert(e2fail_hi,e2fail_hv);
 
