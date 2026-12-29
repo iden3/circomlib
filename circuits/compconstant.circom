@@ -27,6 +27,8 @@ include "binsum.circom";
 template CompConstant(ct) {
     signal input in[maxbits()];
     signal output out;
+    
+    assert(maxbits() >= 9);
 
     var h = maxbits()\2;
     signal parts[h];
@@ -45,6 +47,9 @@ template CompConstant(ct) {
     var i;
 
     for (i=0;i<h; i++) {
+	assert(a == e);
+	assert(e == 2**i);
+	assert(b == 2**(h+1) - 2**i);
 
         clsb = (ct >> (i*2)) & 1;
         cmsb = (ct >> (i*2+1)) & 1;
@@ -62,6 +67,8 @@ template CompConstant(ct) {
         }
 
         sum = sum + parts[i];
+       // we add 2**128 - 2**i if ct[2i,2i+1] < in[2i,2i+1]
+       // we add 2**i if ct[2i,2i+1] > in[2i,2i+1]
 
         b = b -e;
         a = a +e;
@@ -69,9 +76,17 @@ template CompConstant(ct) {
 
     }
 
+    // sum is always positive (because we add 2**128 each time we substract)
+    // sum == K*2**128 +/-m with 2**128-1 >= m >= 0
+    // where K is the times a pair [2i,2i+1] in ct is strictly smaller than in in
+    // this counting is beyond bit 127
+    // if m = 0 equal
+    // if -m then in > ct and bit 127 is 1
+    // if +m then in < ct and bit 127 is 0 (as we sum a value strictly smaller than 2**127)
+    
     sout <== sum;
 
-    component num2bits = Num2Bits(h+1+nbits(h));
+    component num2bits = Num2Bits(h+nbits(h) + 1);
 
     num2bits.in <== sout;
 
