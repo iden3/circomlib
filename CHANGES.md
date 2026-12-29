@@ -62,6 +62,14 @@ change the R1CS of some templates, including for bn128.
   `Num2Bits_strict` and `Bits2Num_strict`. Nothing changes for bn128, but code that wires these
   templates with a hardcoded 254 must use `maxbits()` to compile for bls12381.
 
+- **Full-width decompositions check aliasing.** When the bits of the result fill the field, two bit
+  patterns can stand for the same value. These instances now include an `AliasCheck`, so only the
+  one below the prime is valid, and their R1CS changes:
+  - `Num2Bits(n)` and `Num2BitsNeg(n)` with `n == maxbits()`. `Num2Bits_strict()` is now the same
+    as `Num2Bits(maxbits())`.
+  - `BinSum(n, ops)` when its output has `maxbits()` bits.
+  - `BinSub(n)` with `n == maxbits() - 1`.
+
 ### New
 
 - `circuits/curves.circom` has the parameters of each curve: `CURVE_ID()`, `BABYJUB_A()`,
@@ -106,10 +114,10 @@ change the R1CS of some templates, including for bn128.
 - **`EscalarMulAny(n)` did not compile when its last segment had one bit**: `n` = 1, 149, 297, ...
   (`n mod 148 == 1`). A one-bit segment is now handled separately.
 - **`Num2BitsNeg(n)` failed to generate a witness for `in = 0` when `2^n >= p`** (`n = 254` in
-  bn128). It now gives 0, as its specification says. The R1CS does not change.
+  bn128). It now gives 0, as its specification says. This fix does not change the R1CS.
 - **`nbits(a)` in `binsum.circom` did not work for large values** such as `p - 1`, because it
-  multiplied in the field. It now uses shifts. Small values give the same results, and the R1CS of
-  `BinSum` does not change.
+  multiplied in the field. It now uses shifts. Small values give the same results, and this fix
+  does not change the R1CS of `BinSum`.
 - **`SMTVerifier` no longer decomposes `oldKey`.** The `Num2Bits_strict` it used for this was never
   read. Each verifier now has fewer constraints.
 - **`sha256/main.circom`** (an example) fed `a` into both inputs of `Sha256_2`. Its second input is
@@ -125,5 +133,11 @@ circuit that uses them:
 - `EdDSAVerifier` and `EdDSAPoseidonVerifier`
 - `Poseidon` of `poseidon_old.circom`
 - `SMTVerifier`
+- `Num2Bits(254)`, `Num2BitsNeg(254)`, `BinSub(253)` and `BinSum(n, ops)` with an output of 254
+  bits
+
+The alias check is now inside `Num2Bits`, so `Num2Bits_strict`, `Bits2Point_Strict`,
+`Point2Bits_Strict` and `SMTProcessor` keep an equivalent R1CS, but with the constraints or the
+wires in a different order. Circuits that use them also need new keys.
 
 For bn128, the other templates keep the R1CS of the previous version.
