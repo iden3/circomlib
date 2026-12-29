@@ -53,6 +53,7 @@ pragma circom 2.3.0;
 pragma prime generic;
 
 include "bitify.circom";
+include "aliascheck.circom";
 
 function nbits(a) {
    var r = 0;
@@ -101,4 +102,10 @@ template BinSum(n, ops) {
     // Ensure the sum;
 
     lin === lout;
+
+    // If out has maxbits() bits, check that it is the representation below the prime
+    if (nout == maxbits()) {
+        component aliasCheck = AliasCheck();
+        aliasCheck.in <== out;
+    }
 }

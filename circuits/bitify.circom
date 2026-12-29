@@ -42,6 +42,8 @@ function maxbits(){
 }
 
 
+// If n == maxbits() then 2^n > p, so some values have two n-bit representations (x and x + p).
+// In that case out is alias-checked, so that it is the representation below the prime.
 template Num2Bits(n) {
     signal input in;
     signal output out[n];
@@ -58,22 +60,24 @@ template Num2Bits(n) {
     }
 
     lc1 === in;
+
+    if (n == maxbits()) {
+        component aliasCheck = AliasCheck();
+        aliasCheck.in <== out;
+    }
 }
 
 // out has maxbits() bits: 254 in bn128, 255 in bls12381
+// Same as Num2Bits(maxbits()), which already alias-checks its output
 template Num2Bits_strict() {
     var nb = maxbits();
     signal input in;
     signal output out[nb];
 
-    component aliasCheck = AliasCheck();
     component n2b = Num2Bits(nb);
     n2b.in <== in;
 
-    for (var i=0; i<nb; i++) {
-        out[i] <== n2b.out[i];
-        aliasCheck.in[i] <== n2b.out[i];
-    }
+    out <== n2b.out;
 }
 
 template Bits2Num(n) {
@@ -107,6 +111,7 @@ template Bits2Num_strict() {
     out <== b2n.out;
 }
 
+// As in Num2Bits, out is alias-checked if n == maxbits()
 template Num2BitsNeg(n) {
     signal input in;
     signal output out[n];
@@ -132,4 +137,9 @@ template Num2BitsNeg(n) {
 
 
     lc1 + isZero.out * 2**n === 2**n - in;
+
+    if (n == maxbits()) {
+        component aliasCheck = AliasCheck();
+        aliasCheck.in <== out;
+    }
 }

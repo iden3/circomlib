@@ -42,6 +42,7 @@ pragma circom 2.3.0;
 pragma prime generic;
 
 include "bitify.circom";
+include "aliascheck.circom";
 
 template BinSub(n) {
     signal input in[2][n];
@@ -76,4 +77,13 @@ template BinSub(n) {
 
     // Ensure the sum;
     lin === lout;
+
+    // If out and aux have maxbits() bits, check that they are the representation below the prime
+    if (n == maxbits() - 1) {
+        component aliasCheck = AliasCheck();
+        for (i=0; i<n; i++) {
+            aliasCheck.in[i] <== out[i];
+        }
+        aliasCheck.in[n] <== aux;
+    }
 }
