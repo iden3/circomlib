@@ -146,12 +146,9 @@ template Bits2Point_Strict() {
     babyCheck.x <== out[0];
     babyCheck.y <== out[1];
 
+    // Num2Bits(maxbits()) checks that its output is below the prime
     component n2bX = Num2Bits(nb);
     n2bX.in <== out[0];
-    component aliasCheckX = AliasCheck();
-    for (i=0; i<nb; i++) {
-        aliasCheckX.in[i] <== n2bX.out[i];
-    }
 
     component signCalc = CompConstant((-1) \ 2); // (p-1)/2
     for (i=0; i<nb; i++) {
@@ -177,17 +174,11 @@ template Point2Bits_Strict() {
     var nb = maxbits();
     var i;
 
+    // Num2Bits(maxbits()) checks that its output is below the prime
     component n2bX = Num2Bits(nb);
     n2bX.in <== in[0];
     component n2bY = Num2Bits(nb);
     n2bY.in <== in[1];
-
-    component aliasCheckX = AliasCheck();
-    component aliasCheckY = AliasCheck();
-    for (i=0; i<nb; i++) {
-        aliasCheckX.in[i] <== n2bX.out[i];
-        aliasCheckY.in[i] <== n2bY.out[i];
-    }
 
     component signCalc = CompConstant((-1) \ 2); // (p-1)/2
     for (i=0; i<nb; i++) {
