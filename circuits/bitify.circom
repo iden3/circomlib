@@ -41,6 +41,23 @@ function maxbits(){
     return r + 1;
 }
 
+/*
+*** nbits(a): function that returns the number of bits that we need to represent the value a
+        - Inputs: a -> field value
+        - Outputs: number of bits needed to represent a
+
+    Example: nbits(7) = 3, nbits(10) = 4
+*/
+
+function nbits(a) {
+   var r = 0;
+   while (a != 0){
+      a = a >> 1;
+      r = r + 1;
+   }
+   return r;
+}
+
 
 // If n == maxbits() then 2^n > p, so some values have two n-bit representations (x and x + p).
 // In that case out is alias-checked, so that it is the representation below the prime.

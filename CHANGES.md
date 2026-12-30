@@ -117,7 +117,8 @@ change the R1CS of some templates, including for bn128.
   bn128). It now gives 0, as its specification says. This fix does not change the R1CS.
 - **`nbits(a)` in `binsum.circom` did not work for large values** such as `p - 1`, because it
   multiplied in the field. It now uses shifts. Small values give the same results, and this fix
-  does not change the R1CS of `BinSum`.
+  does not change the R1CS of `BinSum`. The function is now in `bitify.circom`, which
+  `binsum.circom` includes.
 - **`SMTVerifier` no longer decomposes `oldKey`.** The `Num2Bits_strict` it used for this was never
   read. Each verifier now has fewer constraints.
 - **`sha256/main.circom`** (an example) fed `a` into both inputs of `Sha256_2`. Its second input is

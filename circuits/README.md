@@ -168,7 +168,7 @@ Arithmetic on [Baby Jubjub elliptic curve](https://github.com/barryWhiteHat/baby
 
 ### binsum
 
-- `nbits(a)`
+- `BinSum(n, ops)`
 
     - DESCRIPTION : binary sum.
     - SCHEMA
@@ -177,16 +177,16 @@ Arithmetic on [Baby Jubjub elliptic curve](https://github.com/barryWhiteHat/baby
     - BENCHMARKS
     - EXAMPLE
 
-- `BinSum(n, ops)`
+### bitify
 
-    - DESCRIPTION
+- `nbits(a)`
+
+    - DESCRIPTION : number of bits needed to represent `a`.
     - SCHEMA
     - INPUT
     - OUTPUT
     - BENCHMARKS
     - EXAMPLE
-
-### bitify
 
 - `Num2Bits()`
 

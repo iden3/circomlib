@@ -20,7 +20,6 @@ pragma circom 2.3.0;
 pragma prime generic;
 
 include "bitify.circom";
-include "binsum.circom";
 
 // Returns 1 if in (in binary) > ct
 
