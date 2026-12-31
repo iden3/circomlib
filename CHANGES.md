@@ -1,5 +1,17 @@
 # Changes
 
+## 3.0.1
+
+- **`EdDSAVerifier` and `Bits2Point_Strict` no longer check that their inputs are bits.** 3.0.0
+  added these checks. Like the other templates that take bits, they assume that their inputs are
+  arrays of bits: `msg`, `A`, `R8` and `S` in `EdDSAVerifier`, and the encoding of the point in
+  `Bits2Point_Strict`. The circuit that uses them must make sure of it, for example by taking them
+  from `Num2Bits`.
+- **The R1CS of both templates changes with respect to 3.0.0**, and so does the R1CS of every
+  circuit that uses them, which needs new keys. `Bits2Point_Strict` has `maxbits()` constraints
+  less, and `EdDSAVerifier` three times that: 762 in bn128 and 765 in bls12381. The other templates
+  keep the R1CS of 3.0.0.
+
 ## 3.0.0
 
 This release adds the BLS12-381 scalar field, with the Jubjub curve, to the circuits that use the
