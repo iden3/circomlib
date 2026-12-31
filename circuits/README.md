@@ -29,7 +29,7 @@ and `generic` for the others.
 - `curves.circom` has all the parameters (`CURVE_ID()`, `BABYJUB_A()`, `BABYJUB_D()`,
   `BABYJUB_MONT_A()`, `BABYJUB_MONT_B()`, `BABYJUB_SUBORDER()`, `BABYJUB_BASE8()`,
   `PEDERSEN_BASES()`). They are the ones of [circomlibjs](https://github.com/iden3/circomlibjs)
-  for `"bn128"` and `"bls12381"`. `CURVE_ID()` fails at compile time for any other prime.
+  0.3.0 for `"bn128"` and `"bls12381"`. `CURVE_ID()` fails at compile time for any other prime.
   The functions of `babyjub_params.circom` return these values.
 - Poseidon has its own constants for each field: `poseidon_constants` and `poseidon_constants_old`
   for bn128, `poseidon_constants_bls12381` and `poseidon_constants_old_bls12381` for bls12381.

@@ -18,7 +18,7 @@ change the R1CS of some templates, including for bn128.
    R1CS is different, so generate new proving and verification keys.
 5. If you use `poseidon_old.circom`, its output changes, because 2.0.5 computed a wrong hash
    (see [Fixes](#fixes)).
-6. For bls12381, compute the values outside the circuit with circomlibjs 0.2.0 or later and the
+6. For bls12381, compute the values outside the circuit with circomlibjs 0.3.0 or later and the
    curve name, for example `buildPoseidon("bls12381")` or `buildBabyjub("bls12381")`.
 
 ### Breaking changes
@@ -74,9 +74,11 @@ change the R1CS of some templates, including for bn128.
 
 - `circuits/curves.circom` has the parameters of each curve: `CURVE_ID()`, `BABYJUB_A()`,
   `BABYJUB_D()`, `BABYJUB_MONT_A()`, `BABYJUB_MONT_B()`, `BABYJUB_SUBORDER()`, `BABYJUB_BASE8()`
-  and `PEDERSEN_BASES()`. They are the values that circomlibjs uses for `"bn128"` and
+  and `PEDERSEN_BASES()`. They are the values that circomlibjs 0.3.0 uses for `"bn128"` and
   `"bls12381"`, so hashes, signatures and Merkle trees computed with circomlibjs match the
-  circuits.
+  circuits. Each Pedersen base comes from a 256-bit hash decoded as a point. In bn128, bit 254 of
+  the hash is set to 0, because y has at most 254 bits in Baby Jubjub. In bls12381 the bit is
+  kept, because y has 255 bits in Jubjub.
 - `circuits/babyjub_params.circom`: `babyjub_a()`, `babyjub_d()`, `babyjub_generator()` and
   `babyjub_base8()`. They return the values of the curve the circuit is compiled for.
 - Poseidon constants for the BLS12-381 scalar field: `poseidon_constants_bls12381.circom` and
