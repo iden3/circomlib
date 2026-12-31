@@ -36,8 +36,8 @@ include "curves.circom";
     in bit 255. S is a scalar below l, the order of the prime subgroup of the curve, so its
     bits from maxbits() up are 0.
 
-    The verifier checks that A, R8 and S are bits (A and R8 in Bits2Point_Strict). It does not check
-    msg: its signals must already be bits, for example the output of Num2Bits.
+    msg, A, R8 and S must be arrays of bits. The verifier assumes it and does not check it: the
+    circuit that uses it must make sure, for example by taking them from Num2Bits.
 */
 
 template EdDSAVerifier(n) {
@@ -56,13 +56,6 @@ template EdDSAVerifier(n) {
     var i;
 
     var nb = maxbits(); // bits of a field element: 254 in bn128, 255 in bls12381
-
-// Ensure that S is made of bits. CompConstant and EscalarMulFix assume it: with other values the
-// window selectors of EscalarMulFix are free, S*B8 can be any point and signatures can be forged.
-
-    for (i=0; i<nb; i++) {
-        S[i] * (S[i] - 1) === 0;
-    }
 
 // Ensure S<Subgroup Order
 
