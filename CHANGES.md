@@ -1,5 +1,7 @@
 # Changes
 
+## 3.0.0
+
 This release adds the BLS12-381 scalar field, with the Jubjub curve, to the circuits that use the
 embedded curve or Poseidon. It requires circom 2.3.0 and removes MiMC. It also has fixes that
 change the R1CS of some templates, including for bn128.
