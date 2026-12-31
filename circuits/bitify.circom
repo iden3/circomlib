@@ -128,13 +128,16 @@ template Bits2Num_strict() {
     out <== b2n.out;
 }
 
-// As in Num2Bits, out is alias-checked if n == maxbits()
+// out is the n bits of 2^n - in, and all zeros if in is 0.
+// Requires n < maxbits(), so that 2^n is below the prime and out is the only n-bit representation
+// of 2^n - in. With n == maxbits(), 2^n is reduced and the template would return
+// (2^n mod p) - in, which is not a negation modulo 2^n. Wider instances are refused at compile time.
 template Num2BitsNeg(n) {
     signal input in;
     signal output out[n];
     var lc1=0;
 
-    assert(n <= maxbits());
+    assert(n < maxbits());
 
     component isZero;
 
@@ -154,9 +157,4 @@ template Num2BitsNeg(n) {
 
 
     lc1 + isZero.out * 2**n === 2**n - in;
-
-    if (n == maxbits()) {
-        component aliasCheck = AliasCheck();
-        aliasCheck.in <== out;
-    }
 }

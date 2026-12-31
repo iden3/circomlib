@@ -50,7 +50,8 @@ change the R1CS of some templates, including for bn128.
 
   | Template | Condition |
   | --- | --- |
-  | `Num2Bits(n)`, `Num2BitsNeg(n)` | `n <= maxbits()` |
+  | `Num2Bits(n)` | `n <= maxbits()` |
+  | `Num2BitsNeg(n)` | `n <= maxbits() - 1` (253 in bn128, 254 in bls12381) |
   | `BinSum(n, ops)` | `n + nbits(ops) <= maxbits()` and the largest sum, `(2^n - 1) * ops`, is below the prime |
   | `BinSub(n)` | `n <= maxbits() - 2` (252 in bn128, 253 in bls12381) |
   | `LessThan(n)`, `LessEqThan(n)`, `GreaterThan(n)`, `GreaterEqThan(n)` | `n <= maxbits() - 2` (252 in bn128, as before; 253 in bls12381) |
@@ -65,8 +66,8 @@ change the R1CS of some templates, including for bn128.
 - **Full-width decompositions check aliasing.** When the bits of the result fill the field, two bit
   patterns can stand for the same value. These instances now include an `AliasCheck`, so only the
   one below the prime is valid, and their R1CS changes:
-  - `Num2Bits(n)` and `Num2BitsNeg(n)` with `n == maxbits()`. `Num2Bits_strict()` is now the same
-    as `Num2Bits(maxbits())`.
+  - `Num2Bits(n)` with `n == maxbits()`. `Num2Bits_strict()` is now the same as
+    `Num2Bits(maxbits())`.
   - `BinSum(n, ops)` when its output has `maxbits()` bits.
 
 ### New
@@ -114,8 +115,10 @@ change the R1CS of some templates, including for bn128.
   affects `BabyPbk`, `EdDSAVerifier` and `EdDSAPoseidonVerifier`.
 - **`EscalarMulAny(n)` did not compile when its last segment had one bit**: `n` = 1, 149, 297, ...
   (`n mod 148 == 1`). A one-bit segment is now handled separately.
-- **`Num2BitsNeg(n)` failed to generate a witness for `in = 0` when `2^n >= p`** (`n = 254` in
-  bn128). It now gives 0, as its specification says. This fix does not change the R1CS.
+- **`Num2BitsNeg(n)` did not return the bits of `2^n - in` when `2^n >= p`** (`n = 254` in bn128).
+  `2^n` was reduced, so it returned `(2^n mod p) - in`, and it failed to generate a witness for
+  `in = 0`. These widths are now refused at compile time (see the size limits above). The R1CS of
+  the widths that are still accepted does not change.
 - **`nbits(a)` in `binsum.circom` did not work for large values** such as `p - 1`, because it
   multiplied in the field. It now uses shifts. Small values give the same results, and this fix
   does not change the R1CS of `BinSum`. The function is now in `bitify.circom`, which
@@ -135,7 +138,7 @@ circuit that uses them:
 - `EdDSAVerifier` and `EdDSAPoseidonVerifier`
 - `Poseidon` of `poseidon_old.circom`
 - `SMTVerifier`
-- `Num2Bits(254)`, `Num2BitsNeg(254)` and `BinSum(n, ops)` with an output of 254 bits
+- `Num2Bits(254)` and `BinSum(n, ops)` with an output of 254 bits
 
 The alias check is now inside `Num2Bits`, so `Num2Bits_strict`, `Bits2Point_Strict`,
 `Point2Bits_Strict` and `SMTProcessor` keep an equivalent R1CS, but with the constraints or the

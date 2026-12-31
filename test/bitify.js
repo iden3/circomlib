@@ -65,12 +65,10 @@ forEachCurve("Bitify strict test", function (curve) {
 forEachCurve("Num2BitsNeg test", function (curve) {
     this.timeout(100000);
 
-    const n = curve.nBits;                         // maxbits() for this field
-    const q = curve.p;
-
-    // 2**n is above the prime, so it is reduced. Num2BitsNeg(maxbits()) therefore
-    // negates against that reduced value, not against 2**n itself.
-    const powN = Scalar.mod(Scalar.shl(1, n), q);
+    // 2**n is the largest power of two below the prime, so n = maxbits() - 1 is the widest
+    // width that the template accepts. There its result is exactly 2**n - in as an integer.
+    const n = curve.nBits - 1;
+    const powN = Scalar.shl(1, n);
 
     let cir;
     before( async() => {
@@ -91,8 +89,9 @@ forEachCurve("Num2BitsNeg test", function (curve) {
         await cir.assertOut(w, {out8: getBits(0, 8), outMax: getBits(0, n)}, true);
     });
 
-    it("Should negate against the reduced 2**n at the full width", async () => {
-        for (const v of [1, 3, 17]) {
+    it("Should return exactly 2**n - in at the widest allowed width", async () => {
+        // The last two are the largest result, 2**n - 1, and the largest input, which gives 0
+        for (const v of [1, 3, 17, Scalar.sub(powN, 1), powN]) {
             const w = await cir.calculateWitness({in8: 1, inMax: v}, true);
             await cir.checkConstraints(w);
             await cir.assertOut(w, {outMax: getBits(Scalar.sub(powN, v), n)}, true);
@@ -100,13 +99,28 @@ forEachCurve("Num2BitsNeg test", function (curve) {
     });
 
     it("Should not satisfy an input whose negation needs more than n bits", async () => {
-        for (const v of [257, 1000]) {
+        for (const [i8, iMax] of [[257, 1], [1000, 1], [1, Scalar.add(powN, 1)]]) {
+            let satisfied = false;
             try {
-                await cir.calculateWitness({in8: v, inMax: 1}, true);
-                assert(false, "2**8 - " + v + " does not fit in 8 bits");
+                await cir.calculateWitness({in8: i8, inMax: iMax}, true);
+                satisfied = true;
             } catch(err) {
                 assert(err.message.includes("Assert Failed"), err.message);
             }
+            assert(!satisfied, "2**n - in does not fit in n bits");
         }
+    });
+
+    it("Should refuse n = maxbits() at compile time", async () => {
+        // Num2BitsNeg(254) in bn128 and Num2BitsNeg(255) in bls12381 used to compile and return
+        // (2**n mod p) - in instead of 2**n - in.
+        let compiled = false;
+        try {
+            await curve.tester(path.join(__dirname, "circuits", "bitify_neg_wide_test.circom"));
+            compiled = true;
+        } catch (err) {
+            if (!err.message.includes("compiler error")) throw err;
+        }
+        assert(!compiled, "bitify_neg_wide_test.circom should not compile");
     });
 });
