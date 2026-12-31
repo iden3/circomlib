@@ -107,6 +107,7 @@ template Bits2Point() {
         in[maxbits()..254]   0 (in[254] in bn128, none in bls12381)
         in[255]              the sign of x: 0 if x is not above (p-1)/2, 1 otherwise
     maxbits() is the number of bits of the prime: 254 in bn128 and 255 in bls12381.
+    Bits2Point_Strict checks that in is made of bits.
 */
 template Bits2Point_Strict() {
     signal input in[256];
@@ -114,6 +115,11 @@ template Bits2Point_Strict() {
 
     var nb = maxbits();
     var i;
+
+    // Check that y is given in bits. in[255] is one because it is equal to signCalc.out
+    for (i=0; i<nb; i++) {
+        in[i] * (in[i] - 1) === 0;
+    }
 
     // Check aliasing
     component aliasCheckY = AliasCheck();

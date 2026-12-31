@@ -47,4 +47,27 @@ forEachCurve("Point 2 bits test", function (curve) {
 
         await circuit.checkConstraints(w);
     });
+    it("Should refuse an encoding that is not made of bits", async () => {
+        const strict = await curve.tester(path.join(__dirname, "circuits", "bits2point_strict_test.circom"));
+        const packed = babyJub.packPoint(babyJub.Base8);
+        const bits = [];
+        for (let i = 0; i < 256; i++) bits.push(BigInt((packed[i >> 3] >> (i & 7)) & 1));
+
+        const w = await strict.calculateWitness({ in: bits }, true);
+        await strict.checkConstraints(w);
+        await strict.assertOut(w, { out: curve.base8 });
+
+        // The same y: 2*2^0 - 1*2^1 = 0
+        const other = bits.slice();
+        other[0] += 2n;
+        other[1] = curve.F.e(other[1] - 1n);
+        let accepted = false;
+        try {
+            await strict.calculateWitness({ in: other }, true);
+            accepted = true;
+        } catch (err) {
+            assert(err.message.includes("Assert Failed"), err.message);
+        }
+        assert(!accepted, "the encoding should not be accepted");
+    });
 });

@@ -28,6 +28,32 @@ function buffer2bits(buff) {
     return res;
 }
 
+// Signatures of the bytes from 0 to 9 made without the secret key of A. The first three "bits" of S
+// are not 0 or 1, and the others are 0. The verifier accepted them when it did not check S.
+//
+// The bls12381 one was made before the Pedersen bases of bls12381 changed. The hash is now
+// different, so the verifier refuses it with or without the check of S, and it does not test the
+// check. Its test is pending until the signature is made again with the new bases.
+const FORGED = {
+    bn128: {
+        A: "e4aa413191a7ded630c42fb2fe116510d538515989e1cd91c575a5924eb41095",
+        R8: "8e3bd2dda489fc0f1d4b694c8ed85fae12f0313b0b87e2de82409263e73959b0",
+        S: [
+            14804749100591147024439803604832683293775437501260621919515627326581011895175n,
+            6036134910647213497193211431828356711068378557225290189919502536173499407863n,
+            11083491634995505846448944198395149659343572709903742094472374725960371841094n
+        ]
+    },
+    bls12381: {
+        A: "45de078a8fea3626f38c746fa61b37b02b22315c2ffac35a236aa8e9767d026f",
+        R8: "a5a454a7f1be4fd190d78d5cd2febfa76f319eecc049752cd6bb848234ec16ce",
+        S: [
+            42794034840700655489903781347771583543724050459830361530943994627238322088559n,
+            16839565308448651970643048141221868344533994001438460140730386738460741723651n,
+            7740460242114734515817161090471527951152433552227633051667909891837137844577n
+        ]
+    }
+};
 
 forEachCurve("EdDSA test", function (curve) {
     let circuit;
@@ -115,6 +141,20 @@ forEachCurve("EdDSA test", function (curve) {
         for (let i = 0; i < 256; i++) input.S[i] = (s >> BigInt(i)) & 1n;
 
         await shouldNotSatisfy(input);
+    });
+
+    // Pending in bls12381: see FORGED
+    (curve.name === "bn128" ? it : it.skip)("Detect a forged signature whose S is not made of bits", async () => {
+        const forged = FORGED[curve.name];
+        const S = Array(256).fill(0n);
+        for (let i = 0; i < 3; i++) S[i] = forged.S[i];
+
+        await shouldNotSatisfy({
+            A: buffer2bits(Buffer.from(forged.A, "hex")),
+            R8: buffer2bits(Buffer.from(forged.R8, "hex")),
+            S: S,
+            msg: buffer2bits(Buffer.from("00010203040506070809", "hex"))
+        });
     });
 
     // In bn128 y has 254 bits and bit 254 of the encoding of a point must be 0.

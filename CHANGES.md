@@ -109,6 +109,10 @@ change the R1CS of some templates, including for bn128.
   `out[i] * (inp - i) === 0`. So even when `inp < w`, a prover could set every output to 0 and
   `success` to 0. Each output now comes from an `IsZero`, so `inp` determines `out` and `success`:
   `success` is 1 when `inp < w` and 0 otherwise.
+- **`EdDSAVerifier` and `Bits2Point_Strict` did not check that their inputs were bits.** If the
+  circuit that used `EdDSAVerifier` did not check the bits of `S` either, a prover could forge a
+  signature for any public key. `EdDSAVerifier` now checks `S`, and `Bits2Point_Strict` checks the
+  encoding of the point, which covers `A` and `R8`. The caller must still check the bits of `msg`.
 - **`EscalarMulFix(n, BASE)` used 249-bit segments while counting 246-bit ones.** Because of this,
   `n` = 247 to 249 did not compile. Also, 249-bit segments go beyond the safety bound of
   `SegmentMulFix`, so some scalars had no valid witness. Segments now have 246 bits. This also
@@ -136,12 +140,13 @@ circuit that uses them:
 - `Decoder` and `Multiplexer`
 - `EscalarMulFix(n, BASE)` with `n > 246`, and so `BabyPbk`
 - `EdDSAVerifier` and `EdDSAPoseidonVerifier`
+- `Bits2Point_Strict`
 - `Poseidon` of `poseidon_old.circom`
 - `SMTVerifier`
 - `Num2Bits(254)` and `BinSum(n, ops)` with an output of 254 bits
 
-The alias check is now inside `Num2Bits`, so `Num2Bits_strict`, `Bits2Point_Strict`,
-`Point2Bits_Strict` and `SMTProcessor` keep an equivalent R1CS, but with the constraints or the
-wires in a different order. Circuits that use them also need new keys.
+The alias check is now inside `Num2Bits`, so `Num2Bits_strict`, `Point2Bits_Strict` and
+`SMTProcessor` keep an equivalent R1CS, but with the constraints or the wires in a different
+order. Circuits that use them also need new keys.
 
 For bn128, the other templates keep the R1CS of the previous version.
