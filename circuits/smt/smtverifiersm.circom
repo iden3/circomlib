@@ -57,7 +57,8 @@ The end of the last level will have to be `na`
                                                  #########
 
  */
- pragma circom 2.1.9;
+ pragma circom 2.3.0;
+pragma prime generic;
  
  include "smtbuses.circom";
 

@@ -112,14 +112,12 @@ forEachCurve("Bitify strict test", function (curve) {
 });
 
 forEachCurve("Num2BitsNeg test", function (curve) {
-    const q = curve.p;
-    const F = curve.F;
     this.timeout(100000);
 
-    // 2**nFull is above the prime, so it is reduced. Num2BitsNeg(nFull) therefore
-    // negates against that reduced value, not against 2**nFull itself.
-    const nFull = curve.nBits;                     // 254 in bn128, 255 in bls12381
-    const powFull = Scalar.mod(Scalar.shl(1, nFull), q);
+    // 2**n is the largest power of two below the prime, so n = maxbits() - 1 is the widest
+    // width that the template accepts. There its result is exactly 2**n - in as an integer.
+    const n = curve.nBits - 1;                     // 253 in bn128, 254 in bls12381
+    const powN = Scalar.shl(1, n);
 
     let cir;
     before( async() => {
@@ -128,30 +126,30 @@ forEachCurve("Num2BitsNeg test", function (curve) {
 
     it("Should return the n bits of 2**n - in", async () => {
         for (const v of [1, 3, 17, 255, 256]) {
-            const w = await cir.calculateWitness({in8: v, inFull: 1}, true);
+            const w = await cir.calculateWitness({in8: v, inMax: 1}, true);
             await cir.checkConstraints(w);
             await cir.assertOut(w, {out8: getBits(Scalar.sub(256, v), 8)}, true);
         }
     });
 
     it("Should return all zeros for an input of 0", async () => {
-        const w = await cir.calculateWitness({in8: 0, inFull: 0}, true);
+        const w = await cir.calculateWitness({in8: 0, inMax: 0}, true);
         await cir.checkConstraints(w);
-        await cir.assertOut(w, {out8: getBits(0, 8), outFull: getBits(0, nFull)}, true);
+        await cir.assertOut(w, {out8: getBits(0, 8), outMax: getBits(0, n)}, true);
     });
 
-    it("Should negate against the reduced 2**" + nFull + " at the full width", async () => {
+    it("Should return exactly 2**n - in at the widest allowed width", async () => {
         for (const v of [1, 3, 17]) {
-            const w = await cir.calculateWitness({in8: 1, inFull: v}, true);
+            const w = await cir.calculateWitness({in8: 1, inMax: v}, true);
             await cir.checkConstraints(w);
-            await cir.assertOut(w, {outFull: getBits(Scalar.sub(powFull, v), nFull)}, true);
+            await cir.assertOut(w, {outMax: getBits(Scalar.sub(powN, v), n)}, true);
         }
     });
 
     it("Should not satisfy an input whose negation needs more than n bits", async () => {
         for (const v of [257, 1000]) {
             try {
-                await cir.calculateWitness({in8: v, inFull: 1}, true);
+                await cir.calculateWitness({in8: v, inMax: 1}, true);
                 assert(false, "2**8 - " + v + " does not fit in 8 bits");
             } catch(err) {
                 assert(err.message.includes("Assert Failed"), err.message);

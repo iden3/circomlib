@@ -1,4 +1,5 @@
-pragma circom 2.1.5;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "../../circuits/escalarmul/escalarmul.circom";
 include "../../circuits/tags-managing.circom";
@@ -17,10 +18,10 @@ template Main() {
     paux.x <== 0;
     paux.y <== 1;
 	
-    paux ==> escalarMul.pin; 
-    aux_in ==> escalarMul.in;
+    escalarMul.pin <== paux; 
+    escalarMul.in <== aux_in;
 
-    escalarMul.pout ==> pout;
+    pout <== escalarMul.pout;
 }
 
 component main = Main();

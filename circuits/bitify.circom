@@ -16,7 +16,8 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.1.5;
+pragma circom 2.3.0;
+pragma prime generic;
 
 include "comparators.circom";
 include "aliascheck.circom";
@@ -124,9 +125,9 @@ template Num2Bits_strict() {
 
     // Num2Bits(maxbits()) already alias-checks its output
     component n2b = Num2Bits(max_nbits);
-    in ==> n2b.in;
+    n2b.in <== in;
 
-    n2b.out ==> out;
+    out <== n2b.out;
 }
 
 /*
@@ -153,7 +154,7 @@ template Bits2Num(n) {
         e2 = e2 + e2;
     }
     out.maxbit = n;
-    lc1 ==> out;
+    out <== lc1;
 }
 
 
@@ -184,11 +185,11 @@ template Bits2Num_strict() {
     component aliasCheck = AliasCheck();
     component b2n = Bits2Num(max_nbits);
     
-    in ==> b2n.in;
-    in ==> aliasCheck.in;
+    b2n.in <== in;
+    aliasCheck.in <== in;
 
     out.maxbit = max_nbits;
-    b2n.out ==> out;
+    out <== b2n.out;
 }
 
 
@@ -197,9 +198,12 @@ template Bits2Num_strict() {
         - Inputs: in -> field value
         - Output: out[n] -> if in != 0 then binary representation of 2 ** n - in using n bits, else 0
                             satisfies tag binary
-         
-    Example: Num2BitsNeg(3)(2) = [0, 1, 1], Num2Bits(3)(8) = [0, 0, 0]
-          
+
+    Requires n < maxbits(). For n >= maxbits() the integer 2 ** n is not a field element, so
+    the template would compute (2 ** n mod p) - in instead, which is neither a negation
+    modulo 2 ** n nor modulo p. Such n are rejected at compile time.
+
+    Example: Num2BitsNeg(3)(2) = [0, 1, 1], Num2BitsNeg(3)(8) = [0, 0, 0]
 */
 
 template Num2BitsNeg(n) {
@@ -207,7 +211,7 @@ template Num2BitsNeg(n) {
     output signal {binary} out[n];
     var lc1=0;
 
-    assert(n <= maxbits());
+    assert(n < maxbits()); // 2 ** n must be a field element, see above
 
     component isZero;
 
@@ -222,14 +226,9 @@ template Num2BitsNeg(n) {
         lc1 += out[i] * 2**i;
     }
 
-    in ==> isZero.in;
+    isZero.in <== in;
 
 
 
     lc1 + isZero.out * 2**n === 2**n - in;
-
-    if (n == maxbits()) {
-       component aliasCheck = AliasCheck();
-       aliasCheck.in <== out;
-    }
 }

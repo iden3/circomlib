@@ -34,8 +34,8 @@ circom circuit.circom --r1cs --wasm -p bls12381
   time, so nothing warns about it.
 - The templates and tags keep the names of Baby Jubjub (`BabyAdd`, `babyedwards`, ...) for both curves.
 - The parameters of each curve are in `circuits/curves.circom`. They are the same ones that
-  [circomlibjs](https://github.com/iden3/circomlibjs) uses for `"bn128"` and `"bls12381"`, so the
-  values computed with that library (hashes, signatures, Merkle trees) match the circuits.
+  [circomlibjs](https://github.com/iden3/circomlibjs) 0.3.0 uses for `"bn128"` and `"bls12381"`, so
+  the values computed with that library (hashes, signatures, Merkle trees) match the circuits.
 - With any other prime these circuits fail to compile. The circuits that do not depend on a curve
   (bits, comparators, gates, multiplexers, SHA-256) work for any prime.
 

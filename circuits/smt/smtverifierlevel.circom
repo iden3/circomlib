@@ -36,7 +36,8 @@ na           0
 H' is the Hash function with the inputs shifted acordingly.
 
 *****/
-pragma circom 2.1.9;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "smtbuses.circom";
 

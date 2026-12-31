@@ -16,7 +16,8 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.1.5;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 // The templates and functions of this file work for the prime fields of bn128 and of bls12381.
 // The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
@@ -66,7 +67,7 @@ template EdDSAPoseidonVerifier() {
     component  compConstant = CompConstant(nb, BABYJUB_SUBORDER() - 1);
 
     for (i=0; i<253; i++) {
-        snum2bits.out[i] ==> compConstant.in[i];
+        compConstant.in[i] <== snum2bits.out[i];
     }
     
     signal {binary} aux_0 <== 0;

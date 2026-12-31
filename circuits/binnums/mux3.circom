@@ -17,7 +17,8 @@
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
 
-pragma circom 2.1.5;
+pragma circom 2.3.0;
+pragma prime generic;
 
 include "../mux3.circom";
 include "../buses.circom";

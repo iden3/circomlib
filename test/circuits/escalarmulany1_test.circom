@@ -1,4 +1,5 @@
-pragma circom 2.1.5;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "../../circuits/escalarmul/escalarmulany.circom";
 include "../../circuits/bitify.circom";
@@ -17,10 +18,10 @@ template Main() {
 
     escalarMulAny.pin <== checked_p;
 
-    e ==> n2b.in;
-    n2b.out ==> escalarMulAny.e;
+    n2b.in <== e;
+    escalarMulAny.e <== n2b.out;
 
-    escalarMulAny.pout ==> pout;
+    pout <== escalarMulAny.pout;
 }
 
 component main = Main();
