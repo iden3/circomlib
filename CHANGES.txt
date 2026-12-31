@@ -105,7 +105,7 @@ Added
 - curves.circom: the functions with the parameters of the curve of the field:
   CURVE_ID(), BABYJUB_A(), BABYJUB_D(), BABYJUB_MONT_A(), BABYJUB_MONT_B(),
   BABYJUB_SUBORDER(), BABYJUB_BASE8(), PEDERSEN_BASES(). They are the parameters that
-  circomlibjs 0.2.0 uses for "bn128" and "bls12381". CURVE_ID() fails at compile time
+  circomlibjs 0.3.0 uses for "bn128" and "bls12381". CURVE_ID() fails at compile time
   for any other prime.
 - poseidon_constants_bls12381.circom and poseidon_constants_old_bls12381.circom: the
   Poseidon constants of the BLS12-381 scalar field, in the two formulations.
@@ -274,7 +274,7 @@ poseidon.circom and poseidon_old.circom fail to compile for a prime without cons
 The same holds for the SMT circuits built on it. SHA-256 is field-agnostic in the
 ordinary sense (binary signals).
 
-The tests run once for each curve (test/helpers/curves.js), against circomlibjs 0.2.0.
+The tests run once for each curve (test/helpers/curves.js), against circomlibjs 0.3.0.
 
 
 Fixes
@@ -476,6 +476,9 @@ curves.circom (new)
   BABYJUB_MONT_A(), BABYJUB_MONT_B(), BABYJUB_SUBORDER(), BABYJUB_BASE8() and
   PEDERSEN_BASES(). Baby Jubjub for bn128 and Jubjub for bls12381; any other prime
   fails at compile time.
+  - Each Pedersen base comes from a 256-bit hash decoded as a point. In bn128, bit 254
+    of the hash is set to 0, because y has at most 254 bits in Baby Jubjub. In bls12381
+    the bit is kept, because y has 255 bits in Jubjub.
 
 eddsa.circom (removed) -> eddsapedersen.circom (new)
   - EdDSAVerifier(n) is now EdDSAPedersenVerifier(n).

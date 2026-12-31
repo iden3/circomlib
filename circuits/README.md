@@ -105,7 +105,7 @@ bn128 when no prime is given and a library cannot warn at compile time.
 `curves.circom` has all the parameters (`CURVE_ID()`, `BABYJUB_A()`, `BABYJUB_D()`,
 `BABYJUB_MONT_A()`, `BABYJUB_MONT_B()`, `BABYJUB_SUBORDER()`, `BABYJUB_BASE8()`,
 `PEDERSEN_BASES()`). They are the ones of [circomlibjs](https://github.com/iden3/circomlibjs)
-for `"bn128"` and `"bls12381"`. `CURVE_ID()` fails at compile time for any other prime.
+0.3.0 for `"bn128"` and `"bls12381"`. `CURVE_ID()` fails at compile time for any other prime.
 
 Each file says what it needs at the top; the summary is:
 
