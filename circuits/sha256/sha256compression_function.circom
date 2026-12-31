@@ -1,7 +1,8 @@
 //    signal input hin[256];
 //    signal input inp[512];
 //    signal output out[256];
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime generic;
 
 function rrot(x, n) {
     return ((x >> n) | (x << (32-n))) & 0xFFFFFFFF;

@@ -16,7 +16,8 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime generic;
 
 include "sha256_2.circom";
 
@@ -28,7 +29,7 @@ template Main() {
     component sha256_2 = Sha256_2();
 
     sha256_2.a <== a;
-    sha256_2.b <== a;
+    sha256_2.b <== b;
     out <== sha256_2.out;
 }
 

@@ -29,7 +29,8 @@ mid = b*c
 out = a*( b + c - 2*mid ) + mid
 
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime generic;
 
 template Maj_t(n) {
     signal input a[n];

@@ -16,11 +16,15 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "mux3.circom";
 include "montgomery.circom";
 include "babyjub.circom";
+
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
 
 /*
     Fixed-base scalar multiplication on Baby Jubjub: out = (sum_i e[i]*2^i) * BASE.
@@ -98,6 +102,7 @@ template WindowMulFix() {
     is <= 8^nWindows, so the two inputs of an add are never equal. They are also
     never opposite (acc + w != 0 mod l) as long as acc + w < l, which holds for
     nWindows <= 82 (246 bits) but not for 83. EscalarMulFix guarantees this bound.
+    (83 is the limit of Baby Jubjub. The l of Jubjub is larger, so the bound holds there too.)
 */
 template SegmentMulFix(nWindows) {
     signal input e[nWindows*3];

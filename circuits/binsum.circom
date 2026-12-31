@@ -43,27 +43,28 @@ To waranty binary outputs:
     .
     out[n+e-1] * (out[n+e-1] - 1) == 0
 
+The largest sum, (2^n - 1) * ops, must be below the prime. Then lin is the sum itself, nout is its
+width, and out is its only binary representation (alias-checked when it takes maxbits() bits).
+Wider instances are refused at compile time.
+
  */
 
+pragma circom 2.3.0;
+pragma prime generic;
 
-/*
-    This function calculates the number of extra bits in the output to do the full sum.
- */
-pragma circom 2.0.0;
-
-function nbits(a) {
-   var r = 0;
-   while (a != 0){
-      a = a >> 1;
-      r = r + 1;
-   }
-   return r;
-}
+include "bitify.circom";
+include "aliascheck.circom";
 
 template BinSum(n, ops) {
     var nout = nbits((2**n -1)*ops);
     signal input in[ops][n];
     signal output out[nout];
+    assert(n + nbits(ops) <= maxbits());
+    // The largest sum must be below p. The assert above keeps 2^n below p, but the product can
+    // still reach p, and then it is reduced: dividing it by ops gives back 2^n - 1 only if it was
+    // not. Without this, BinSum(251, 7) in bn128 got nout = 251 and returned the sum minus p.
+    assert(((2**n - 1) * ops) \ ops == 2**n - 1);
+    assert(nout <= maxbits());
 
     var lin = 0;
     var lout = 0;
@@ -96,4 +97,10 @@ template BinSum(n, ops) {
     // Ensure the sum;
 
     lin === lout;
+
+    // If out has maxbits() bits, check that it is the representation below the prime
+    if (nout == maxbits()) {
+        component aliasCheck = AliasCheck();
+        aliasCheck.in <== out;
+    }
 }

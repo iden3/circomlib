@@ -1,6 +1,6 @@
 const chai = require("chai");
 const path = require("path");
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("./helpers/curves");
 const buildBabyjub = require("circomlibjs").buildBabyjub;
 const Scalar = require("ffjavascript").Scalar;
 
@@ -10,7 +10,7 @@ function print(circuit, w, s) {
     console.log(s + ": " + w[circuit.getSignalIdx(s)]);
 }
 
-describe("Escalarmul test", function () {
+forEachCurve("Escalarmul test", function (curve) {
     let babyJub;
     let Fr;
     let circuit;
@@ -19,9 +19,9 @@ describe("Escalarmul test", function () {
 
 
     before( async() => {
-        babyJub = await buildBabyjub();
+        babyJub = await buildBabyjub(curve.name);
         Fr = babyJub.F;
-        circuit = await wasm_tester(path.join(__dirname, "circuits", "escalarmulfix_test.circom"));
+        circuit = await curve.tester(path.join(__dirname, "circuits", "escalarmulfix_test.circom"));
     });
 
     it("Should generate Same escalar mul", async () => {
@@ -48,8 +48,8 @@ describe("Escalarmul test", function () {
 
         const s = Scalar.e("2351960337287830298912035165133676222414898052661454064215017316447594616519");
         const base8 = [
-            Fr.e("5299619240641551281634865583518297030282874472190772894086521144482721001553"),
-            Fr.e("16950150798460657717958625567821834550301663161624707787222815936182638968203")
+            Fr.e(curve.base8[0]),
+            Fr.e(curve.base8[1])
         ];
 
         const w = await circuit.calculateWitness({"e": s}, true);
@@ -65,8 +65,8 @@ describe("Escalarmul test", function () {
     it("Should generate scalar mul of the firsts 50 elements", async () => {
 
         const base8 = [
-            Fr.e("5299619240641551281634865583518297030282874472190772894086521144482721001553"),
-            Fr.e("16950150798460657717958625567821834550301663161624707787222815936182638968203")
+            Fr.e(curve.base8[0]),
+            Fr.e(curve.base8[1])
         ];
 
         for (let i=0; i<50; i++) {
@@ -93,7 +93,7 @@ describe("Escalarmul test", function () {
 
 });
 
-describe("EscalarMulFix exceptional segment scalars", function () {
+forEachCurve("EscalarMulFix exceptional segment scalars", function (curve) {
     let babyJub;
     let Fr;
     let circuit253;
@@ -112,9 +112,9 @@ describe("EscalarMulFix exceptional segment scalars", function () {
     }
 
     before( async() => {
-        babyJub = await buildBabyjub();
+        babyJub = await buildBabyjub(curve.name);
         Fr = babyJub.F;
-        circuit253 = await wasm_tester(path.join(__dirname, "circuits", "escalarmulfix_test.circom"));
+        circuit253 = await curve.tester(path.join(__dirname, "circuits", "escalarmulfix_test.circom"));
     });
 
     async function check(circuit, s) {
@@ -124,7 +124,9 @@ describe("EscalarMulFix exceptional segment scalars", function () {
         await circuit.assertOut(w, {out: [Fr.toObject(expectedRes[0]), Fr.toObject(expectedRes[1])]});
     }
 
-    it("Should compute the formerly exceptional scalar (n = 253)", async () => {
+    // The exceptional scalar exists for the l of Baby Jubjub. The l of Jubjub is larger, and the
+    // same formula gives a scalar above 2^249, which is not exceptional.
+    if (curve.name === "bn128") it("Should compute the formerly exceptional scalar (n = 253)", async () => {
         const s0 = exceptionalScalar(babyJub.subOrder);
         assert(Scalar.lt(s0, Scalar.shl(1, 249)));
         await check(circuit253, s0);
@@ -139,10 +141,10 @@ describe("EscalarMulFix exceptional segment scalars", function () {
     });
 
     it("Should compile and compute with n = 249", async () => {
-        const circuit249 = await wasm_tester(path.join(__dirname, "circuits", "escalarmulfix249_test.circom"));
+        const circuit249 = await curve.tester(path.join(__dirname, "circuits", "escalarmulfix249_test.circom"));
         await check(circuit249, 0);
         await check(circuit249, 1);
-        await check(circuit249, exceptionalScalar(babyJub.subOrder));
+        if (curve.name === "bn128") await check(circuit249, exceptionalScalar(babyJub.subOrder));
         await check(circuit249, Scalar.sub(Scalar.shl(1, 249), 1));
     });
 });

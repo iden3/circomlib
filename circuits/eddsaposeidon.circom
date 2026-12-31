@@ -16,7 +16,8 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "babyjub_params.circom";
 include "compconstant.circom";
@@ -24,6 +25,10 @@ include "poseidon.circom";
 include "bitify.circom";
 include "escalarmulany.circom";
 include "escalarmulfix.circom";
+include "curves.circom";
+
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
 
 template EdDSAPoseidonVerifier() {
     signal input enabled;
@@ -38,17 +43,21 @@ template EdDSAPoseidonVerifier() {
 
     var i;
 
-// Ensure S<Subgroup Order
+    var nb = maxbits(); // bits of a field element: 254 in bn128, 255 in bls12381
+
+// Ensure S<Subgroup Order (l has 251 bits in Baby Jubjub and 252 in Jubjub)
 
     component snum2bits = Num2Bits(253);
     snum2bits.in <== S;
 
-    component  compConstant = CompConstant(2736030358979909402780800718157159386076813972158567259200215660948447373040);
+    component  compConstant = CompConstant(BABYJUB_SUBORDER() - 1);
 
     for (i=0; i<253; i++) {
-        snum2bits.out[i] ==> compConstant.in[i];
+        compConstant.in[i] <== snum2bits.out[i];
     }
-    compConstant.in[253] <== 0;
+    for (i=253; i<nb; i++) {
+        compConstant.in[i] <== 0;
+    }
     compConstant.out*enabled === 0;
 
 // Calculate the h = H(R,A, msg)
@@ -61,6 +70,7 @@ template EdDSAPoseidonVerifier() {
     hash.inputs[3] <== Ay;
     hash.inputs[4] <== M;
 
+    // h is a field element: Num2Bits_strict() gives its nb bits and checks that they are below the prime
     component h2bits = Num2Bits_strict();
     h2bits.in <== hash.out;
 
@@ -83,8 +93,8 @@ template EdDSAPoseidonVerifier() {
     isZero.in <== dbl3.x;
     isZero.out*enabled === 0;
 
-    component mulAny = EscalarMulAny(254);
-    for (i=0; i<254; i++) {
+    component mulAny = EscalarMulAny(nb);
+    for (i=0; i<nb; i++) {
         mulAny.e[i] <== h2bits.out[i];
     }
     mulAny.p[0] <== dbl3.xout;

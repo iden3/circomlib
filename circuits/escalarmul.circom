@@ -60,11 +60,15 @@
 
 
  */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "mux4.circom";
 include "escalarmulw4table.circom";
 include "babyjub.circom";
+
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
 
 template EscalarMulWindow(base, k) {
 
@@ -83,7 +87,7 @@ template EscalarMulWindow(base, k) {
     adder = BabyAdd();
 
     for (i=0; i<4; i++) {
-        sel[i] ==> mux.s[i];
+        mux.s[i] <== sel[i];
     }
 
     for (i=0; i<16; i++) {
@@ -91,14 +95,14 @@ template EscalarMulWindow(base, k) {
         mux.c[1][i] <== table[i][1];
     }
 
-    in[0] ==> adder.x1;
-    in[1] ==> adder.y1;
+    adder.x1 <== in[0];
+    adder.y1 <== in[1];
 
-    mux.out[0] ==> adder.x2;
-    mux.out[1] ==> adder.y2;
+    adder.x2 <== mux.out[0];
+    adder.y2 <== mux.out[1];
 
-    adder.xout ==> out[0];
-    adder.yout ==> out[1];
+    out[0] <== adder.xout;
+    out[1] <== adder.yout;
 }
 
 /*
@@ -157,10 +161,10 @@ template EscalarMul(n, base) {
     windows[0].in[1] <== inp[1];
 
     for(i=0; i<nBlocks-1; i++) {
-        windows[i].out[0] ==> windows[i+1].in[0];
-        windows[i].out[1] ==> windows[i+1].in[1];
+        windows[i+1].in[0] <== windows[i].out[0];
+        windows[i+1].in[1] <== windows[i].out[1];
     }
 
-    windows[nBlocks-1].out[0] ==> out[0];
-    windows[nBlocks-1].out[1] ==> out[1];
+    out[0] <== windows[nBlocks-1].out[0];
+    out[1] <== windows[nBlocks-1].out[1];
 }

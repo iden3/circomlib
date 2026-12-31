@@ -16,14 +16,22 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 include "babyjub_params.circom";
+
+// The templates and functions of this file work for the prime fields of bn128 and of bls12381.
+// The curve is Baby Jubjub in the first one and Jubjub in the second one: see curves.circom.
 
 /*
     Baby Jubjub in Montgomery form:
 
         B*v^2 = u^3 + A*u^2 + u,  with A = 2*(a + d)/(a - d) = 168698, B = 4/(a - d) = 1
+
+    Jubjub (when the circuit is compiled for bls12381) has a = -1 and d = -(10240/10241), and
+    the same formulas give A = 40962 and B = -40964. B is not 1 as in Baby Jubjub, so the
+    templates of this file use the formulas with B.
 
     Montgomery addition and doubling are cheaper than the Edwards ones in
     babyjub.circom (3-4 constraints instead of 6), but they are NOT complete:

@@ -36,7 +36,8 @@ na           0
 H' is the Hash function with the inputs shifted acordingly.
 
 *****/
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime bn128, bls12381;
 
 template SMTVerifierLevel() {
     signal input st_top;

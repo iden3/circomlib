@@ -37,12 +37,24 @@ Main Constraint:
     out[n-1]   * (out[n-1] - 1) === 0
     aux * (aux-1) == 0
 
+Requires n <= maxbits() - 2. 2^n + in[0] - in[1] is then below 2^(n + 1) < p, so out and aux are its
+only binary representation. From n = maxbits() - 1 it can reach p, and the circuit would subtract
+mod p. Wider instances are refused at compile time.
+
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime generic;
+
+include "bitify.circom";
 
 template BinSub(n) {
     signal input in[2][n];
     signal output out[n];
+
+    // 2^n + in[0] - in[1] < 2^(n + 1) must stay below p. With n = maxbits() - 1 it does not:
+    // BinSub(253) in bn128 returned 2^254 - 1 - p for (2^253 - 1) - 0, and an alias check on
+    // out and aux then refused the right result.
+    assert(n <= maxbits() - 2);
 
     signal aux;
 

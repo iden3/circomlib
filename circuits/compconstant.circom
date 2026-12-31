@@ -16,17 +16,21 @@
     You should have received a copy of the GNU General Public License
     along with circom. If not, see <https://www.gnu.org/licenses/>.
 */
-pragma circom 2.0.0;
+pragma circom 2.3.0;
+pragma prime generic;
 
 include "bitify.circom";
 
 // Returns 1 if in (in binary) > ct
 
 template CompConstant(ct) {
-    signal input in[254];
+    signal input in[maxbits()];
     signal output out;
+    
+    assert(maxbits() >= 9);
 
-    signal parts[127];
+    var h = maxbits()\2;
+    signal parts[h];
     signal sout;
 
     var clsb;
@@ -36,12 +40,16 @@ template CompConstant(ct) {
 
     var sum=0;
 
-    var b = (1 << 128) -1;
+    var b = (1 << (h+1)) -1;
     var a = 1;
     var e = 1;
     var i;
 
-    for (i=0;i<127; i++) {
+    for (i=0;i<h; i++) {
+	assert(a == e);
+	assert(e == 2**i);
+	assert(b == 2**(h+1) - 2**i);
+
         clsb = (ct >> (i*2)) & 1;
         cmsb = (ct >> (i*2+1)) & 1;
         slsb = in[i*2];
@@ -58,17 +66,36 @@ template CompConstant(ct) {
         }
 
         sum = sum + parts[i];
+       // we add 2**128 - 2**i if ct[2i,2i+1] < in[2i,2i+1]
+       // we add 2**i if ct[2i,2i+1] > in[2i,2i+1]
 
         b = b -e;
         a = a +e;
         e = e*2;
+
     }
 
+    // sum is always positive (because we add 2**128 each time we substract)
+    // sum == K*2**128 +/-m with 2**128-1 >= m >= 0
+    // where K is the times a pair [2i,2i+1] in ct is strictly smaller than in in
+    // this counting is beyond bit 127
+    // if m = 0 equal
+    // if -m then in > ct and bit 127 is 1
+    // if +m then in < ct and bit 127 is 0 (as we sum a value strictly smaller than 2**127)
+    
     sout <== sum;
 
-    component num2bits = Num2Bits(135);
+    component num2bits = Num2Bits(h+nbits(h) + 1);
 
     num2bits.in <== sout;
 
-    out <== num2bits.out[127];
+    if (maxbits() % 2 == 0) {
+        out <== num2bits.out[h];
+    } else {
+      if ((ct >> (h*2)) & 1 == 1) {
+      	 out <== num2bits.out[h]*in[h*2];
+      } else {
+        out <== num2bits.out[h] + in[h*2] - num2bits.out[h]*in[h*2];
+      }
+    }
 }

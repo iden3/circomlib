@@ -3,20 +3,22 @@ const path = require("path");
 
 const Scalar = require("ffjavascript").Scalar;
 
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("./helpers/curves");
 
 const buildBabyjub = require("circomlibjs").buildBabyjub;
+const buildPedersenHash = require("circomlibjs").buildPedersenHash;
 
 
-describe("Double Pedersen test", function() {
+forEachCurve("Double Pedersen test", function (curve) {
     let babyJub;
     let Fr;
     let PBASE;
     let circuit;
     this.timeout(100000);
     before( async() => {
-        babyJub = await buildBabyjub();
+        babyJub = await buildBabyjub(curve.name);
         Fr = babyJub.F;
+        // The bases of Baby Jubjub
         PBASE =
         [
             [Fr.e("10457101036533406547632367118273992217979173478358440826365724437999023779287"),Fr.e("19824078218392094440610104313265183977899662750282163392862422243483260492317")],
@@ -25,7 +27,12 @@ describe("Double Pedersen test", function() {
             [Fr.e("7107336197374528537877327281242680114152313102022415488494307685842428166594"),Fr.e("2857869773864086953506483169737724679646433914307247183624878062391496185654")],
             [Fr.e("20265828622013100949498132415626198973119240347465898028410217039057588424236"),Fr.e("1160461593266035632937973507065134938065359936056410650153315956301179689506")]
         ];
-        circuit = await wasm_tester(path.join(__dirname, "circuits", "pedersen_test.circom"));
+        if (curve.name !== "bn128") {
+            // The bases that circomlibjs computes for the curve
+            const pedersenHash = await buildPedersenHash(curve.name);
+            PBASE = PBASE.map((b, i) => pedersenHash.getBasePoint("blake", i));
+        }
+        circuit = await curve.tester(path.join(__dirname, "circuits", "pedersen_test.circom"));
 
     });
 

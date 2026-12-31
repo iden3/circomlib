@@ -1,18 +1,16 @@
 const chai = require("chai");
 const path = require("path");
-const wasm_tester = require("circom_tester").wasm;
+const { forEachCurve } = require("./helpers/curves");
 const buildBabyjub = require("circomlibjs").buildBabyjub;
 
-const F1Field = require("ffjavascript").F1Field;
 const Scalar = require("ffjavascript").Scalar;
-exports.p = Scalar.fromString("21888242871839275222246405745257275088548364400416034343698204186575808495617");
-const Fr = new F1Field(exports.p);
 
 function print(circuit, w, s) {
     console.log(s + ": " + w[circuit.getSignalIdx(s)]);
 }
 
-describe("Escalarmul test", function () {
+forEachCurve("Escalarmul test", function (curve) {
+    const Fr = curve.F;
     let circuitEMulAny;
 
     this.timeout(100000);
@@ -20,10 +18,10 @@ describe("Escalarmul test", function () {
     let g;
 
     before( async() => {
-        circuitEMulAny = await wasm_tester(path.join(__dirname, "circuits", "escalarmulany_test.circom"));
+        circuitEMulAny = await curve.tester(path.join(__dirname, "circuits", "escalarmulany_test.circom"));
         g = [
-                Fr.e("5299619240641551281634865583518297030282874472190772894086521144482721001553"),
-                Fr.e("16950150798460657717958625567821834550301663161624707787222815936182638968203")
+                Fr.e(curve.base8[0]),
+                Fr.e(curve.base8[1])
             ]
     });
 
@@ -39,7 +37,7 @@ describe("Escalarmul test", function () {
 
     it("If multiply by order should return 0", async () => {
 
-        const r = Fr.e("2736030358979909402780800718157159386076813972158567259200215660948447373041");
+        const r = Fr.e(curve.subOrder);
         const w = await circuitEMulAny.calculateWitness({"e": r, "p": g});
 
         await circuitEMulAny.checkConstraints(w);
@@ -50,7 +48,7 @@ describe("Escalarmul test", function () {
 
 });
 
-describe("EscalarMulAny one-bit segment", function () {
+forEachCurve("EscalarMulAny one-bit segment", function (curve) {
     let babyJub;
     let F;
     let circuit1;
@@ -59,10 +57,10 @@ describe("EscalarMulAny one-bit segment", function () {
     this.timeout(100000);
 
     before( async() => {
-        babyJub = await buildBabyjub();
+        babyJub = await buildBabyjub(curve.name);
         F = babyJub.F;
-        circuit1 = await wasm_tester(path.join(__dirname, "circuits", "escalarmulany1_test.circom"));
-        circuit149 = await wasm_tester(path.join(__dirname, "circuits", "escalarmulany149_test.circom"));
+        circuit1 = await curve.tester(path.join(__dirname, "circuits", "escalarmulany1_test.circom"));
+        circuit149 = await curve.tester(path.join(__dirname, "circuits", "escalarmulany149_test.circom"));
     });
 
     function toObj(P) {
