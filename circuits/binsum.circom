@@ -43,6 +43,10 @@ To waranty binary outputs:
     .
     out[n+e-1] * (out[n+e-1] - 1) == 0
 
+The largest sum, (2^n - 1) * ops, must be below the prime. Then lin is the sum itself, nout is its
+width, and out is its only binary representation (alias-checked when it takes maxbits() bits).
+Wider instances are refused at compile time.
+
  */
 
 pragma circom 2.3.0;
@@ -56,6 +60,10 @@ template BinSum(n, ops) {
     signal input in[ops][n];
     signal output out[nout];
     assert(n + nbits(ops) <= maxbits());
+    // The largest sum must be below p. The assert above keeps 2^n below p, but the product can
+    // still reach p, and then it is reduced: dividing it by ops gives back 2^n - 1 only if it was
+    // not. Without this, BinSum(251, 7) in bn128 got nout = 251 and returned the sum minus p.
+    assert(((2**n - 1) * ops) \ ops == 2**n - 1);
     assert(nout <= maxbits());
 
     var lin = 0;

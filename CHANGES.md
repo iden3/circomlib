@@ -51,8 +51,8 @@ change the R1CS of some templates, including for bn128.
   | Template | Condition |
   | --- | --- |
   | `Num2Bits(n)`, `Num2BitsNeg(n)` | `n <= maxbits()` |
-  | `BinSum(n, ops)` | `n + nbits(ops) <= maxbits()` and number of output bits `<= maxbits()` |
-  | `BinSub(n)` | `n < maxbits()` |
+  | `BinSum(n, ops)` | `n + nbits(ops) <= maxbits()` and the largest sum, `(2^n - 1) * ops`, is below the prime |
+  | `BinSub(n)` | `n <= maxbits() - 2` (252 in bn128, 253 in bls12381) |
   | `LessThan(n)`, `LessEqThan(n)`, `GreaterThan(n)`, `GreaterEqThan(n)` | `n <= maxbits() - 2` (252 in bn128, as before; 253 in bls12381) |
   | `Sha256_2()` | `maxbits() > 216` |
   | `PoseidonEx(nInputs, nOuts)`, `Poseidon(nInputs)` | `1 <= nInputs <= 16` |
@@ -68,7 +68,6 @@ change the R1CS of some templates, including for bn128.
   - `Num2Bits(n)` and `Num2BitsNeg(n)` with `n == maxbits()`. `Num2Bits_strict()` is now the same
     as `Num2Bits(maxbits())`.
   - `BinSum(n, ops)` when its output has `maxbits()` bits.
-  - `BinSub(n)` with `n == maxbits() - 1`.
 
 ### New
 
@@ -136,8 +135,7 @@ circuit that uses them:
 - `EdDSAVerifier` and `EdDSAPoseidonVerifier`
 - `Poseidon` of `poseidon_old.circom`
 - `SMTVerifier`
-- `Num2Bits(254)`, `Num2BitsNeg(254)`, `BinSub(253)` and `BinSum(n, ops)` with an output of 254
-  bits
+- `Num2Bits(254)`, `Num2BitsNeg(254)` and `BinSum(n, ops)` with an output of 254 bits
 
 The alias check is now inside `Num2Bits`, so `Num2Bits_strict`, `Bits2Point_Strict`,
 `Point2Bits_Strict` and `SMTProcessor` keep an equivalent R1CS, but with the constraints or the
