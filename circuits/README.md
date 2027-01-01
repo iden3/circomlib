@@ -65,6 +65,10 @@ and `generic` for the others.
 
 Folder containing the implementation of sha256 hash circuit.
 
+### Shamir Secret Sharing
+
+Folder containng the implementation of shamir secret sharing.
+
 ### smt
 
 Folder containing the circuit implementation of Sparse Merkle Trees.
@@ -237,19 +241,22 @@ Arithmetic on [Baby Jubjub elliptic curve](https://github.com/barryWhiteHat/baby
 
 - `IsZero() `
 
-    - DESCRIPTION
+    - DESCRIPTION : 
+        Checks whether the argument is zero or not.
     - SCHEMA
-    - INPUT
-    - OUTPUT
+    - INPUT: 
+    - OUTPUT : Returns 1 if true, 0 otherwise
     - BENCHMARKS
-    - EXAMPLE
+    - EXAMPLE 
 
 - `IsEqual()`
 
-    - DESCRIPTION
+    - DESCRIPTION : 
+        Checks whether the two inputs (first element at in[0], second at in[1]) are equal or not
     - SCHEMA
     - INPUT
-    - OUTPUT
+    - OUTPUT :
+    Returns 1 if true, 0 otherwise
     - BENCHMARKS
     - EXAMPLE
 
@@ -264,28 +271,31 @@ Arithmetic on [Baby Jubjub elliptic curve](https://github.com/barryWhiteHat/baby
 
 - `LessThan()`
 
-    - DESCRIPTION
+    - DESCRIPTION : Compares the input[0] < input[1]. Returns 1 if true, 0 otherwise
     - SCHEMA
     - INPUT
-    - OUTPUT
+    - OUTPUT :
+    Returns 1 if true, 0 otherwise
     - BENCHMARKS
     - EXAMPLE
 
 - `GreaterThan()`
 
-    - DESCRIPTION
+    - DESCRIPTION : Compares the input[0] > input[1]. 
     - SCHEMA
     - INPUT
-    - OUTPUT
+    - OUTPUT :
+    Returns 1 if true, 0 otherwise
     - BENCHMARKS
     - EXAMPLE
 
 - `GreaterEqThan()`
 
-    - DESCRIPTION
+    - DESCRIPTION : Compares the input[0] >= input[1]. Returns 1 if true, 0 otherwise
     - SCHEMA
     - INPUT
-    - OUTPUT
+    - OUTPUT :
+    Returns 1 if true, 0 otherwise
     - BENCHMARKS
     - EXAMPLE
 
